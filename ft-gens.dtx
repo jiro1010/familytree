@@ -280,7 +280,8 @@
   \ft@calc@xbottom{\ft@xbottom}{#1}{\ft@cpoint}{\ft@kids}%
   \ft@dbgmsg{xtop \the\ft@xtop, xbottom \the\ft@xbottom}%
   %
-  \ft@x=\dimexpr\wd\@nameuse{#1}% - \ft@cmarkbox@length\relax%
+  %\ft@x=\dimexpr\wd\@nameuse{#1}% - \ft@cmarkbox@length\relax%
+  \ft@x=\wd\@nameuse{#1}\relax% - \ft@cmarkbox@length\relax%
   \ft@dbgmsg{x \the\ft@x}%
   \advance\ft@width \ft@x%
   \ft@dbgmsg{w \the\ft@width}%

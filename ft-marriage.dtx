@@ -168,15 +168,15 @@
 \newlength{\ft@mrrgline@length}
 \setlength{\ft@mrrgline@length}{1.5\ft@unit}
 \newcommand{\ftmrrgboxcfg}[3]{% sep space length
-  \ifx#1\empty\else%
+  \ft@ifempty{#1}{}{%
     \setlength{\ft@mrrgline@sep}{#1}%
-  \fi%
-  \ifx#2\empty\else%
+  }%
+  \ft@ifempty{#2}{}{%
     \setlength{\ft@mrrgline@sp}{#2}%
-  \fi%
-  \ifx#3\empty\else%
+  }%
+  \ft@ifempty{#3}{}{%
     \setlength{\ft@mrrgline@length}{#3}%
-  \fi%
+  }%
 }
 \ft@alias{mrrgboxcfg}
 %    \end{macrocode}
@@ -348,10 +348,10 @@
     \begin{picture}(\@w,\@h)%
       \ft@dbgframe{\@w,\@h}%
       %
-      \ifx#2\@nil\else%
+      \ft@ifempty{#2}{}{%
         \@tempswatrue%
         \ft@mrrg@spouse{#1}{#2}%
-      \fi%
+      }%
       %
       \ft@mrrg@name{#1}{#3}%
       \@ifundefined{#1#3nameCY}{}{%
@@ -363,10 +363,10 @@
         \ft@namexdef{#1hascmark}{\@nameuse{#3hascmark}}%
       }%
       %
-      \ifx#4\empty\else%
+      \ft@ifempty{#4}{}{%
         \@tempswafalse%
         \ft@mrrg@spouse{#1}{#4}%
-      \fi%
+      }%
     \end{picture}%
   }%
   \ft@nameboxsz{#1}{\ft@theight}{\ft@depth}%

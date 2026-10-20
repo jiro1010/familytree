@@ -222,12 +222,12 @@
 \newlength{\ft@cmarkbox@length}
 \setlength{\ft@cmarkbox@length}{1\ft@unit}
 \newcommand{\ftcmarkboxcfg}[2]{% adopted-sep line-length
-  \ifx#1\empty\else%
+  \ft@ifempty{#1}{}{%
     \setlength{\ft@cmarkbox@adopted@sep}{#1}%
-  \fi%
-  \ifx#2\empty\else%
+  }%
+  \ft@ifempty{#2}{}{%
     \setlength{\ft@cmarkbox@length}{#2}%
-  \fi%
+  }%
 }
 \ft@alias{cmarkboxcfg}
 %    \end{macrocode}
@@ -324,18 +324,18 @@
 \newcommand{\ft@optbox@font}{\relsize{-1}}%{\footnotesize}
 \newcommand{\ft@optbox@linestretch}{.75}
 \newcommand{\ftoptboxcfg}[4]{% vsp indent font linestretch
-  \ifx#1\empty\else%
+  \ft@ifempty{#1}{}{%
     \setlength{\ft@optbox@vsp}{#1}%
-  \fi%
-  \ifx#2\empty\else%
+  }%
+  \ft@ifempty{#2}{}{%
     \setlength{\ft@optbox@indent}{#2}%
-  \fi%
-  \ifx#3\empty\else%
+  }%
+  \ft@ifempty{#3}{}{%
     \renewcommand{\ft@optbox@font}{#3}%
-  \fi%
-  \ifx#4\empty\else%
+  }%
+  \ft@ifempty{#4}{}{%
     \renewcommand{\ft@optbox@linestretch}{#4}%
-  \fi%
+  }%
 }
 \ft@alias{optboxcfg}
 %    \end{macrocode}
@@ -443,18 +443,18 @@
 \newlength{\ft@namebox@maleline@length}
 \setlength{\ft@namebox@maleline@length}{1.5\ft@unit}
 \newcommand{\ftnameboxcfg}[4]{% sp font maleline-sp maleline-length
-  \ifx#1\empty\else%
+  \ft@ifempty{#1}{}{%
     \setlength{\ft@namebox@sp}{#1}%
-  \fi%
-  \ifx#2\empty\else%
+  }%
+  \ft@ifempty{#2}{}{%
     \renewcommand{\ft@namebox@font}{#2}%
-  \fi%
-  \ifx#3\empty\else%
+  }%
+  \ft@ifempty{#3}{}{%
     \setlength{\ft@namebox@maleline@sp}{#3}%
-  \fi%
-  \ifx#4\empty\else%
+  }%
+  \ft@ifempty{#4}{}{%
     \setlength{\ft@namebox@maleline@length}{#4}%
-  \fi%
+  }%
 }
 \ft@alias{nameboxcfg}
 %    \end{macrocode}
@@ -538,18 +538,18 @@
 \newlength{\ft@titlebox@vsp}
 \setlength{\ft@titlebox@vsp}{.1\baselineskip}
 \newcommand{\fttitleboxcfg}[4]{% indent font linestretch vsp
-  \ifx#1\empty\else%
+  \ft@ifempty{#1}{}{%
     \setlength{\ft@titlebox@indent}{#1}%
-  \fi%
-  \ifx#2\empty\else%
+  }%
+  \ft@ifempty{#2}{}{%
     \renewcommand{\ft@titlebox@font}{#2}%
-  \fi%
-  \ifx#3\empty\else%
+  }%
+  \ft@ifempty{#3}{}{%
     \renewcommand{\ft@titlebox@linestretch}{#3}%
-  \fi%
-  \ifx#4\empty\else%
+  }%
+  \ft@ifempty{#4}{}{%
     \setlength{\ft@titlebox@vsp}{#4}%
-  \fi%
+  }%
 }
 \ft@alias{titleboxcfg}
 %    \end{macrocode}

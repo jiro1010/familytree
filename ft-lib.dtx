@@ -138,6 +138,22 @@
 %
 % \parag{utility function}
 %
+% \DescribeMacro{\ft@ifempty}
+% \cmd{\ft@ifempty\marg{arg}\marg{true}\marg{false}}
+%
+% When \meta{arg} is empty, executes \meta{true}. Otherwise runs \meta{false}.
+% \smallskip
+%
+%    \begin{macrocode}
+\newcommand{\ft@ifempty}[1]{% arg {true} {false}
+  \if\relax\detokenize{#1}\relax%
+    \expandafter\@firstoftwo%
+  \else%
+    \expandafter\@secondoftwo%
+  \fi%
+}
+%    \end{macrocode}
+%
 % \DescribeMacro{\ft@namexdef}
 % \DescribeMacro{\ft@namexdefstrip}
 % \NoDescription
@@ -170,9 +186,9 @@
 % \NoDescription
 %    \begin{macrocode}
 \newcommand{\ft@nameboxsz}[4][]{% [width] name ht-value dp-value
-  \ifx#1\empty\else%
-  \expandafter\wd\csname#2\endcsname=#1%
-  \fi%
+  \ft@ifempty{#1}{}{%
+    \expandafter\wd\csname#2\endcsname=#1\relax%
+  }%
   \expandafter\ht\csname#2\endcsname=#3%
   \expandafter\dp\csname#2\endcsname=#4%
   \ft@dbgmsg{#2 box, W \the\wd\@nameuse{#2}, H \the\ht\@nameuse{#2},%

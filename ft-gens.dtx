@@ -300,6 +300,7 @@
   \ft@newnamebox{#1}{%
     \edef\@w{\strip@pt\ft@width}%
     \edef\@h{\strip@pt\ft@height}%
+    \unitlength=1pt\relax% coordinates are in pt
     \begin{picture}(\@w,\@h)%
       \ft@dbgframe{\@w,\@h}%
       %

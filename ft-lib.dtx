@@ -233,7 +233,8 @@
   \fi%
 }%
 \newcommand{\ft@dbgbox}[2][]{% [extra-put] box
-  \ifftdbg%
+  \ifftdbg\begingroup%
+    \unitlength=1pt\relax%
     \ft@len=\dimexpr\ht#2 + \dp#2\relax%
     \begin{picture}(\strip@pt\wd#2,\strip@pt\ht#2)(0,-\strip@pt\dp#2)%
       \ft@dbgframe[0,-\strip@pt\dp#2]{\strip@pt\wd#2,\strip@pt\ft@len}%
@@ -242,6 +243,6 @@
       \put(0,0){\usebox{#2}}%
       #1%
     \end{picture}%
-  \fi%
+  \endgroup\fi%
 }
 %    \end{macrocode}

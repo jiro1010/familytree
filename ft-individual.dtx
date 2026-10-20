@@ -271,6 +271,7 @@
     \edef\@w{\strip@pt#3}%
     \edef\@h{\strip@pt\ft@indvdl@nameH}%
     \edef\@l{\strip@pt#4}%
+    \unitlength=1pt\relax% coordinates are in pt
     \begin{picture}(\@w,\@h)%
       \ft@dbgframe{\@w,\@h}%
       \ifcase#2% fttop
@@ -666,6 +667,7 @@
   \ft@newnamebox{#1}{%
     \edef\@w{\strip@pt\ft@width}%
     \edef\@h{\strip@pt\ft@height}%
+    \unitlength=1pt\relax% coordinates are in pt
     \begin{picture}(\@w,\@h)%
       \ft@dbgframe{\@w,\@h}%
       \ft@dbgplot{0,\@nameuse{#1nameCY}}%

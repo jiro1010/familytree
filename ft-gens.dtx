@@ -265,8 +265,8 @@
 \newcommand{\ft@gens@size}[2]{% parent-box connect-pair-list
   \@tempswatrue%
   \ft@width=0pt%
-  \@for\@temptokena:=#2\do{%
-    \expandafter\ft@getpair\@temptokena{#1}%
+  \@for\ft@iter:=#2\do{%
+    \expandafter\ft@getpair\ft@iter{#1}%
     \ft@dbgmsg{\ft@cpoint and \ft@kids}%
     \if@tempswa%
       \ft@calc@xtop{\ft@xtop}{#1}{\ft@cpoint}{\ft@kids}%
@@ -310,8 +310,8 @@
       \ft@namexdefstrip{#1nameCY}{\ft@y}%
       %\ft@namexdefstrip{#1#2nameCY}{\ft@y}%
       %
-      \@for\@temptokena:=#3\do{%%
-        \expandafter\ft@getpair\@temptokena{#2}%
+      \@for\ft@iter:=#3\do{%%
+        \expandafter\ft@getpair\ft@iter{#2}%
         \ft@dbgmsg{\ft@cpoint and \ft@kids}%
         %
         \ft@y=\dimexpr\ft@xbottom + \@nameuse{\ft@cpoint}pt\relax%

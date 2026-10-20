@@ -227,8 +227,8 @@
     \begin{picture}(\@w,\@h)%
       \ft@dbgframe{\@w,\@h}%
       %
-      \@for\@temptokena:=#2\do{%
-        \edef\ft@sblng@name{\@temptokena}%
+      \@for\ft@iter:=#2\do{%
+        \edef\ft@sblng@name{\ft@iter}%
         \ft@dbgmsg{H \the\ft@height,%
           \ft@sblng@name nameCY \@nameuse{\ft@sblng@name nameCY}pt,%
           \the\ft@y}%
@@ -282,12 +282,12 @@
   \def\ft@dpri##1{\ft@dbgmsg{##1 W \the\ft@width, H \the\ft@height,%
       D \the\ft@depth}}%
   \ft@dpri{h0}%
-  \@for\@temptokena:=#2\do{%
+  \@for\ft@iter:=#2\do{%
     \if@tempswa%
-      \xdef\ft@eldest{\@temptokena}%
+      \xdef\ft@eldest{\ft@iter}%
       \@tempswafalse%
     \fi%
-    \xdef\ft@youngest{\@temptokena}%
+    \xdef\ft@youngest{\ft@iter}%
     \@ifundefined{ft@firstcmark}{%
       \@ifundefined{\ft@youngest hascmark}{}{%
         \global\let\ft@firstcmark=\ft@youngest%

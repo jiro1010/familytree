@@ -376,8 +376,8 @@
   \edef\@male{\ftmaleline}%
   \edef\@hasch{\fthaschild}%
   \edef\@priv{\ftprivate}%
-  \@for\@temptokena:=#3\do{%
-    \edef\@opt{\@temptokena}%
+  \@for\ft@iter:=#3\do{%
+    \edef\@opt{\ft@iter}%
     \ft@dbgmsg{\@opt}%
     \ifx\@opt\@male%
       \global\ft@malelinetrue%
@@ -411,10 +411,10 @@
       \def\baselinestretch{\ft@optbox@linestretch}%
       \ft@optbox@font%
       \vspace{\ft@optbox@vsp}%
-      \@for\@temptokena:=#1\do{%
+      \@for\ft@iter:=#1\do{%
         \vss%
-        \hbox{\@temptokena}%
-        \setbox\@tempboxa=\hbox{\@temptokena}%
+        \hbox{\ft@iter}%
+        \setbox\@tempboxa=\hbox{\ft@iter}%
         \global\ft@depth=\dp\@tempboxa%
       }%
     }%

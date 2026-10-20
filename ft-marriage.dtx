@@ -188,10 +188,10 @@
   \global\ft@height=0pt%
   \global\ft@width=0pt%
   \global\ft@box@has@malelinefalse%
-  \@for\@temptokena:=#1\do{%
-    \ifx\@temptokena\empty\else%
-      \xdef\ft@spouse{\@temptokena}%
-      \@ifundefined{\@temptokena ival}{%
+  \@for\ft@iter:=#1\do{%
+    \ifx\ft@iter\empty\else%
+      \xdef\ft@spouse{\ft@iter}%
+      \@ifundefined{\ft@iter ival}{%
         \@ifundefined{\ft@spouse haschild}{}{%
           \global\ft@box@has@malelinetrue%
         }%
@@ -303,23 +303,23 @@
 \newlength{\ft@mrrg@ival}
 \newcommand{\ft@mrrg@spouse}[2]{% box-name list
   \global\ft@mrrg@ival=0pt%
-  \@for\@temptokena:=#2\do{%
-    \@ifundefined{\@temptokena ival}{%
+  \@for\ft@iter:=#2\do{%
+    \@ifundefined{\ft@iter ival}{%
       \@tempskipa=\dimexpr\ft@mrrgline@length + \ft@mrrg@ival\relax%
       \if@tempswa%
-        \ft@mrrg@name{#1}{\@temptokena}%
-        \ft@mrrg@line{#1}{\@temptokena}{\ft@xx}{\ft@mrrgline@sp}%
+        \ft@mrrg@name{#1}{\ft@iter}%
+        \ft@mrrg@line{#1}{\ft@iter}{\ft@xx}{\ft@mrrgline@sp}%
                      {\@tempskipa}%
       \else%
-        \ft@mrrg@line{#1}{\@temptokena}{\ft@xx}{\ft@mrrgline@sp}%
+        \ft@mrrg@line{#1}{\ft@iter}{\ft@xx}{\ft@mrrgline@sp}%
                      {\@tempskipa}%
-        \ft@mrrg@name{#1}{\@temptokena}%
+        \ft@mrrg@name{#1}{\ft@iter}%
       \fi%
       \global\ft@mrrg@ival=0pt%
     }{%
       \global\advance\ft@mrrg@ival%
-        \dimexpr\ht\@nameuse{\@temptokena}%
-        + \dp\@nameuse{\@temptokena}\relax%
+        \dimexpr\ht\@nameuse{\ft@iter}%
+        + \dp\@nameuse{\ft@iter}\relax%
     }%
   }%
 }

@@ -107,11 +107,11 @@
 %
 %    \begin{macrocode}
 \newcommand{\ftundef}[1]{%
-  \@for\@temptokena:=#1\do{%
-    \global\expandafter\let\csname\@temptokena\endcsname=\relax%
-    \global\expandafter\let\csname\@temptokena nameCY\endcsname=\relax%
-    \global\expandafter\let\csname\@temptokena mrrgCY\endcsname=\relax%
-    \global\expandafter\let\csname\@temptokena hasmaleline\endcsname%
+  \@for\ft@iter:=#1\do{%
+    \global\expandafter\let\csname\ft@iter\endcsname=\relax%
+    \global\expandafter\let\csname\ft@iter nameCY\endcsname=\relax%
+    \global\expandafter\let\csname\ft@iter mrrgCY\endcsname=\relax%
+    \global\expandafter\let\csname\ft@iter hasmaleline\endcsname%
       =\relax%
   }%
 }

@@ -251,8 +251,10 @@
       %
       % connect them
       \ifx\ft@firstcmark\relax\else%
-        \ifx\ft@firstcmark\ft@lastcmark\else%
-          \ft@sblng@connect{#1}%
+        \ifx\ft@lastcmark\relax\else%
+          \ifx\ft@firstcmark\ft@lastcmark\else%
+            \ft@sblng@connect{#1}%
+          \fi%
         \fi%
       \fi%
     \end{picture}%

@@ -40,12 +40,18 @@
 %
 %    \begin{macrocode}
 \global\newlength{\ft@unit}%
+\@ifundefined{zw}{%
+  \ifx\kanjiskip\@undefined% not pTeX (\kanjiskip is its primitive)
+    \global\ft@unit=1em%
+  \else%
+    \global\ft@unit=1zw%
+  \fi%
+}{%
+  \global\ft@unit=1\zw% jlreq (any engine), LuaTeX-ja
+}%
 \@ifundefined{if@tate}{%
   \global\newif\if@tate%
-  \global\ft@unit=1em%
-}{
-  \global\ft@unit=1zw%
-}%
+}{}%
 %    \end{macrocode}
 %
 % \DescribeMacro{\ft@alias}

@@ -118,6 +118,31 @@
 % \mrrgdef{couple}{}{husband}{firstwife,secondwife}
 % \gensdef{family}{couple}{{firstwife}{kids1}[y],{secondwife}{kids2}[e]}
 % \end{verbatim}
+% \smallskip
+%
+% \DescribeMacro{\ftgensalignfalse}
+% Since v3.3, the individuals of the same generation are aligned: they start at the
+% same position (the same height in Japanese vertical mode), however long
+% the names of their parents are.
+% |\gensdef| lengthens the line from each parent to the deepest end of
+% the individuals of the generation, counting the generations from the
+% outermost box. The end of an individual who has no child counts too,
+% so that the next generation never overlaps a long name or note.
+% When a name, a title or a note determines the end of an individual
+% rather than the line to the children, the same space as from a name to
+% the line of its children (by the 3rd and 4th arguments of
+% |\nameboxcfg|) is kept after it, and the line to the children is
+% lengthened over it. Each outermost box is a separate tree, aligned by
+% itself.
+% The lengths are computed at the end of the document and written to the
+% aux file, so it takes two runs, like the cross references (a warning
+% `Rerun to get ...' is issued when they changed).
+% The boxes must be defined after |\begin{document}|.
+% The lengths given by hand, \oarg{maleline-xlength} of |\indvdldef| and
+% \oarg{xline} of |\mrrgdef|, are added to the alignment: a positive one
+% lengthens the line further, and a negative one shortens it.
+% |\ftgensalignfalse| stops the alignment for the following |\gensdef|s
+% (and |\ftgensaligntrue| restarts).
 %
 % %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % \subsection{Example}
@@ -179,6 +204,14 @@
 % On the other hand, by the 2nd method, the argument passed to
 % |\sblngdef| were not connected to the child. So it is harmless if
 % |\sblngdef| extends the line.
+% \smallskip
+%
+% Since v3.3, |\gensdef| aligns the generations automatically by default
+% (see the generation alignment of |\gensdef|), and the 1st method gets
+% the same result as the 2nd one without the adjustment by hand below.
+% To stop this feature, use |\ftgensalignfalse|.
+% The figures fig3Lily1 and fig3Lily3 are drawn with |\ftgensalignfalse|,
+% to show the adjustment by hand.
 % \smallskip
 %
 % Even if you took the 1st method, there still exists to make the line
@@ -374,7 +407,8 @@
   \ft@height=\dimexpr\ft@gens@top - \ft@gens@base\relax\relax%
   \ft@dbgmsg{xbottom \the\ft@xbottom}%
   %
-  \ft@x=\wd\@nameuse{#2}\relax%
+  % the child boxes start after the lengthening for the alignment
+  \ft@x=\dimexpr\wd\@nameuse{#2} + \ft@gx@ext\relax\relax%
   \ft@dbgmsg{x \the\ft@x}%
   \advance\ft@width \ft@x%
   \ft@dbgmsg{w \the\ft@width}%
@@ -474,6 +508,228 @@
 }
 %    \end{macrocode}
 %
+% \parag{Generation alignment}
+%
+% \DescribeMacro{\ifftgensalign}
+% \DescribeMacro{\ft@gx@recgens}
+% \DescribeMacro{\ft@gx@recsblng}
+% \DescribeMacro{\ft@gx@finish}
+% |\gensdef| and |\sblngdef| record which boxes they contain:
+% |ft@gx@P@|\meta{box} (the parent), |ft@gx@K@|\meta{box} (the child
+% boxes), |ft@gx@M@|\meta{box} (the siblings), and |ft@gx@in@|\meta{box}
+% for a contained box.
+% |\gensdef| also records the natural end of its parent box,
+% |ft@gx@n@|\meta{box} by |\ft@gx@extent|: its width without the length
+% given by hand (\meta{box}|xline|), and at least the end of its text
+% (\meta{box}|textX|, without the line to the children) plus
+% |\ft@namebox@maleline@sp| and the default line to the children
+% (|\ft@namebox@maleline@length| $-$ |\ft@cmarkbox@length|). The
+% lengthening starts from
+% |ft@gx@b@|\meta{box}, the width without the length given by hand.
+%
+% At the end of the document, |\ft@gx@finish| counts the generations from
+% the boxes which no box contains (the roots): the parent of a
+% generations box is in the same generation as the box, and the child
+% boxes are in the next one.
+% Each root is a separate tree. For each generation of a tree, the
+% deepest natural end of the individuals and the marriage boxes (the
+% parents and the others) is the position to align. The natural end of
+% each member is recorded when its container is defined
+% (|ft@gx@x@|\meta{container}|@|\meta{member} by |\ft@gx@recx|), as the
+% box may be redefined by |\ftundef| for another figure later.
+% The difference of the position from the natural end of each parent
+% (|ft@gx@b@|\meta{box}) is written to the aux file by |\ft@gx@set|,
+% which |\gensdef| uses in the next run (|\ft@gx@ext|).
+% A warning is issued if they differ from the ones used in this run.
+%
+%    \begin{macrocode}
+\newif\ifftgensalign
+\ftgensaligntrue
+\newif\ifft@gx@changed
+\newlength{\ft@gx@ext}
+\def\ft@gx@nodes{}
+\newcommand{\ft@gx@set}[2]{% box-name length (from the aux file)
+  \expandafter\xdef\csname ft@gx@e@#1\endcsname{#2}%
+}
+\newcommand{\ft@gx@append}[2]{% macro-name item
+  \expandafter\ifx\csname#1\endcsname\@empty%
+    \expandafter\xdef\csname#1\endcsname{#2}%
+  \else%
+    \expandafter\xdef\csname#1\endcsname{\csname#1\endcsname,#2}%
+  \fi%
+}
+\newcommand{\ft@gx@addnode}[1]{% box-name
+  \@ifundefined{ft@gx@node@#1}{%
+    \expandafter\gdef\csname ft@gx@node@#1\endcsname{}%
+    \ft@gx@append{ft@gx@nodes}{#1}%
+  }{}%
+}
+\newcommand{\ft@gx@recgens}[3]{% box-name parent-box pair-list
+  \ft@gx@addnode{#1}%
+  \expandafter\xdef\csname ft@gx@P@#1\endcsname{#2}%
+  \expandafter\gdef\csname ft@gx@in@#2\endcsname{}%
+  \expandafter\gdef\csname ft@gx@K@#1\endcsname{}%
+  \@for\ft@iter:=#3\do{%
+    \expandafter\ft@getpair\ft@iter\relax{#2}%
+    \expandafter\gdef\csname ft@gx@in@\ft@kids\endcsname{}%
+    \ft@gx@append{ft@gx@K@#1}{\ft@kids}%
+    \ft@gx@recx{#1}{\ft@kids}%
+  }%
+  % the natural end of the parent (for the alignment), and its width
+  % without the length given by hand (where the lengthening starts)
+  \ft@gx@extent{#2}%
+  \expandafter\xdef\csname ft@gx@n@#1\endcsname{\the\ft@len}%
+  \expandafter\xdef\csname ft@gx@x@#1@#2\endcsname{\the\ft@len}%
+  \ft@len=\wd\csname#2\endcsname\relax%
+  \@ifundefined{#2xline}{}{%
+    \advance\ft@len -\csname#2xline\endcsname\relax%
+  }%
+  \expandafter\xdef\csname ft@gx@b@#1\endcsname{\the\ft@len}%
+}
+\newcommand{\ft@gx@textmax}[2]{% box-name member-list
+  % the farthest end of the text of the members (at x=0 in the box)
+  \ft@len=0pt%
+  \@for\ft@iter:=#2\do{%
+    \ifx\ft@iter\@empty\else%
+      \@ifundefined{\ft@iter textX}{}{%
+        \ifdim\ft@len<\csname\ft@iter textX\endcsname\relax%
+          \ft@len=\csname\ft@iter textX\endcsname\relax%
+        \fi%
+      }%
+    \fi%
+  }%
+  \ft@namexdef{#1textX}{\the\ft@len}%
+}
+\newcommand{\ft@gx@extent}[1]{% box-name -> \ft@len
+  % the natural end of a box: its width without the length given by
+  % hand, and at least a space after its text
+  \ft@len=\wd\csname#1\endcsname\relax%
+  \@ifundefined{#1xline}{}{%
+    \advance\ft@len -\csname#1xline\endcsname\relax%
+  }%
+  \@ifundefined{#1textX}{}{%
+    % the same space as from a name to the line of the children
+    \@tempdimb=\dimexpr\ft@namebox@maleline@length%
+      - \ft@cmarkbox@length\relax%
+    \ifdim\@tempdimb<0pt \@tempdimb=0pt\fi%
+    \@tempdima=\dimexpr\csname#1textX\endcsname%
+      + \ft@namebox@maleline@sp + \@tempdimb\relax%
+    \ifdim\ft@len<\@tempdima \ft@len=\@tempdima\fi%
+  }%
+}
+\newcommand{\ft@gx@recx}[2]{% container member
+  % the natural end of a member, as it is now (it may be redefined later)
+  \@ifundefined{#2}{}{%
+    \ft@gx@extent{#2}%
+    \expandafter\xdef\csname ft@gx@x@#1@#2\endcsname{\the\ft@len}%
+  }%
+}
+\newcommand{\ft@gx@maxL}[1]{% root@generation, with \ft@len
+  \@ifundefined{ft@gx@L@#1}{%
+    \expandafter\xdef\csname ft@gx@L@#1\endcsname{\the\ft@len}%
+  }{%
+    \ifdim\ft@len>\csname ft@gx@L@#1\endcsname\relax%
+      \expandafter\xdef\csname ft@gx@L@#1\endcsname{\the\ft@len}%
+    \fi%
+  }%
+}
+\newcommand{\ft@gx@recsblng}[2]{% box-name member-list
+  \ft@gx@textmax{#1}{#2}%
+  \ft@gx@addnode{#1}%
+  \expandafter\gdef\csname ft@gx@M@#1\endcsname{}%
+  \@for\ft@iter:=#2\do{%
+    \ifx\ft@iter\@empty\else%
+      \@ifundefined{\ft@iter ival}{%
+        \expandafter\gdef\csname ft@gx@in@\ft@iter\endcsname{}%
+        \ft@gx@append{ft@gx@M@#1}{\ft@iter}%
+        \ft@gx@recx{#1}{\ft@iter}%
+      }{}%
+    \fi%
+  }%
+}
+\newcommand{\ft@gx@walk}[4]{% box-name generation root container
+  \begingroup%
+  \edef\ft@gx@me{#1}%
+  \@ifundefined{ft@gx@P@\ft@gx@me}{%
+    \@ifundefined{ft@gx@M@\ft@gx@me}{%
+      % an individual or a marriage box: its natural end counts for the
+      % generation too, so that the next generation never overlaps a long
+      % name or note of it. Take the one recorded by the container, as
+      % the box may be redefined (\ftundef) for another figure later.
+      \@ifundefined{ft@gx@x@#4@\ft@gx@me}{%
+        \@ifundefined{\ft@gx@me}{\ft@len=-\maxdimen}{%
+          \ft@gx@extent{\ft@gx@me}}%
+      }{%
+        \ft@len=\csname ft@gx@x@#4@\ft@gx@me\endcsname\relax%
+      }%
+      \ft@gx@maxL{#3@#2}%
+    }{%
+      \edef\ft@gx@list{\csname ft@gx@M@\ft@gx@me\endcsname}%
+      \@for\ft@gx@i:=\ft@gx@list\do{%
+        \edef\ft@gx@do{\noexpand\ft@gx@walk{\ft@gx@i}{#2}{#3}{\ft@gx@me}}%
+        \ft@gx@do}%
+    }%
+  }{%
+    % the generation in the tree of the root
+    \@ifundefined{ft@gx@g@\ft@gx@me}{%
+      \expandafter\xdef\csname ft@gx@g@\ft@gx@me\endcsname{#3@#2}%
+    }{}%
+    \edef\ft@gx@do{\noexpand\ft@gx@walk%
+      {\csname ft@gx@P@\ft@gx@me\endcsname}{#2}{#3}{\ft@gx@me}}%
+    \ft@gx@do%
+    \edef\ft@gx@list{\csname ft@gx@K@\ft@gx@me\endcsname}%
+    \edef\ft@gx@next{\the\numexpr#2+1\relax}%
+    \@for\ft@gx@i:=\ft@gx@list\do{%
+      \edef\ft@gx@do{\noexpand\ft@gx@walk%
+        {\ft@gx@i}{\ft@gx@next}{#3}{\ft@gx@me}}%
+      \ft@gx@do}%
+  }%
+  \endgroup%
+}
+\newcommand{\ft@gx@finish}{%
+  % count the generations from the roots
+  \@for\ft@gx@r:=\ft@gx@nodes\do{%
+    \@ifundefined{ft@gx@in@\ft@gx@r}{%
+      \ft@gx@walk{\ft@gx@r}{0}{\ft@gx@r}{}}{}%
+  }%
+  % the deepest natural end of the parents in each generation of a tree
+  \@for\ft@gx@r:=\ft@gx@nodes\do{%
+    \@ifundefined{ft@gx@g@\ft@gx@r}{}{%
+      \edef\ft@gx@gen{\csname ft@gx@g@\ft@gx@r\endcsname}%
+      \ft@len=\csname ft@gx@n@\ft@gx@r\endcsname\relax%
+      \ft@gx@maxL{\ft@gx@gen}%
+    }%
+  }%
+  % write the lengthening, and compare it with the one used in this run
+  \global\ft@gx@changedfalse%
+  \@for\ft@gx@r:=\ft@gx@nodes\do{%
+    \@ifundefined{ft@gx@g@\ft@gx@r}{}{%
+      \edef\ft@gx@gen{\csname ft@gx@g@\ft@gx@r\endcsname}%
+      \ft@len=\dimexpr\csname ft@gx@L@\ft@gx@gen\endcsname%
+        - \csname ft@gx@b@\ft@gx@r\endcsname\relax\relax%
+      \if@filesw%
+        \immediate\write\@auxout{%
+          \string\ft@gx@set{\ft@gx@r}{\the\ft@len}}%
+      \fi%
+      \@ifundefined{ft@gx@u@\ft@gx@r}{}{% aligned in this run
+        \@tempdima=\csname ft@gx@u@\ft@gx@r\endcsname\relax%
+        \advance\@tempdima -\ft@len%
+        \ifdim\@tempdima<0pt \@tempdima=-\@tempdima\fi%
+        \ifdim\@tempdima>.01pt \global\ft@gx@changedtrue\fi%
+      }%
+    }%
+  }%
+  \ifft@gx@changed%
+    \PackageWarningNoLine{familytree}{%
+      The lengths for the generation alignment have\MessageBreak
+      changed. Rerun to get the generations aligned}%
+  \fi%
+  % the aux file is read again at the end, ignore them then
+  \global\let\ft@gx@set=\@gobbletwo%
+}
+\AtEndDocument{\ft@gx@finish}
+%    \end{macrocode}
+%
 % \parag{Layout}
 %
 % \DescribeMacro{\ft@gens@layout}
@@ -502,6 +758,19 @@
         \ft@y=\dimexpr\ft@xbottom + \@nameuse{\ft@cpoint}pt\relax%
         \ft@dbgmsg{parent cpoint \the\ft@y}%
         \ft@dbgplot{\strip@pt\ft@x,\strip@pt\ft@y}%
+        % the line lengthened for the generation alignment, from the end
+        % of the line to the children of the parent (it may end before
+        % the end of the box, when a note is longer than the line)
+        \@tempdima=\wd\@nameuse{#2}\relax%
+        \@ifundefined{#2lineX}{}{%
+          \ifdim\@nameuse{#2lineX}<\@tempdima%
+            \@tempdima=\@nameuse{#2lineX}\relax%
+          \fi%
+        }%
+        \ifdim\@tempdima<\ft@x%
+          \put(\strip@pt\@tempdima,\strip@pt\ft@y){%
+            \line(1,0){\strip@pt\dimexpr\ft@x - \@tempdima\relax}}%
+        \fi%
         %
         \advance\ft@y  -\@nameuse{\ft@anchor}pt%
         \ft@dbgmsg{final child y \the\ft@y}%
@@ -522,6 +791,16 @@
 %    \begin{macrocode}
 \newcommand{\ftgensdef}[3]{%
   % box-name parent-box-name {{parent-name} {child-name}, ...}
+  %
+  % record the boxes, and get the lengthening for the alignment
+  \ft@gx@recgens{#1}{#2}{#3}%
+  \global\ft@gx@ext=0pt%
+  \ifftgensalign%
+    \@ifundefined{ft@gx@e@#1}{}{%
+      \global\ft@gx@ext=\@nameuse{ft@gx@e@#1}\relax%
+    }%
+    \expandafter\xdef\csname ft@gx@u@#1\endcsname{\the\ft@gx@ext}%
+  \fi%
   %
   % lengthen the double lines, if the parent is a marriage box
   \ft@gens@spread{#1}{#2}{#3}%

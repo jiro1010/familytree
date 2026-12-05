@@ -94,8 +94,27 @@
 %
 % \meta{box name}|nameCY| &
 % the center of the height of individual name
+% \\
+%
+% \meta{box name}|textX| &
+% the tail of the text (the name, the title and the additional info,
+% \\ &
+% without the line to the children)
+% \\
+%
+% \meta{box name}|lineX| &
+% the tail of the line to the children (only when it is drawn)
+% \\
+%
+% \meta{box name}|xline| &
+% \oarg{maleline xlength}, as a length
 % \end{tabular}
 % \end{table}
+%
+% |textX|, |lineX| and |xline| are used by |\gensdef| for the alignment
+% of the generations. |\sblngdef| and |\mrrgdef| also define |textX|
+% (the farthest one of the members), and |\mrrgdef| defines |xline|
+% (\oarg{xline}).
 %
 % For \oarg{child mark}, you can specify one of these values.
 %
@@ -531,6 +550,8 @@
 \newif\ifft@maleline
 \newsavebox{\ft@malelinebox}
 \newsavebox{\ft@namebox}
+\newlength{\ft@indvdl@nameT}
+\newlength{\ft@indvdl@lineE}
 \newcommand{\ft@name}[3]{% box-name individual-name maleline-xlength
   \setbox\@tempboxa=\hbox{\ft@namebox@font#2}%
   \ft@len=\dimexpr\wd\@tempboxa + \ft@cmarkW%
@@ -552,6 +573,16 @@
         \hspace{\ft@namebox@maleline@sp}%
         \usebox{\ft@malelinebox}%
       }%
+    \fi%
+  \fi%
+  % the end of the name without the maleline, and the end of the
+  % maleline, for the generation alignment
+  \global\ft@indvdl@nameT=\dimexpr\wd\@tempboxa + \ft@cmarkW\relax%
+  \global\ft@indvdl@lineE=-\maxdimen%
+  \ifft@maleline%
+    \ifdim\@tempskipb>0pt%
+      \global\ft@indvdl@lineE=\dimexpr\ft@indvdl@nameT%
+        + \ft@namebox@maleline@sp + \wd\ft@malelinebox\relax%
     \fi%
   \fi%
   \ft@dbgmsg{H \the\ht\@tempboxa, D \the\dp\@tempboxa}%
@@ -697,6 +728,20 @@
   \fi%
   \ft@dpri{h4}%
   %
+  % the end of the text (the name, the title and the options, without the
+  % maleline), for the generation alignment
+  \ft@len=\ft@indvdl@nameT\relax%
+  \IfValueT{#2}{%
+    \ifdim\ft@len<\wd\ft@titlebox \ft@len=\wd\ft@titlebox\relax\fi%
+  }%
+  \if@tempswa%
+    \ifdim\ft@len<\wd\ft@optbox \ft@len=\wd\ft@optbox\relax\fi%
+  \fi%
+  \ft@namexdef{#1textX}{\the\ft@len}%
+  \ifdim\ft@indvdl@lineE>-\maxdimen%
+    \ft@namexdef{#1lineX}{\the\ft@indvdl@lineE}%
+  \fi%
+  %
   % invert the y
   \ft@len=\dimexpr\ft@height - \ft@y\relax%
   \ft@namexdefstrip{#1nameCY}{\ft@len}%
@@ -808,6 +853,8 @@
   }%
   %
   \ft@indvdlbox{#2}{#3}{#4}{#6}%
+  % the length given by hand, for the generation alignment
+  \ft@namexdef{#2xline}{\the\dimexpr#6\relax}%
 }
 \ft@alias{indvdldef}
 %    \end{macrocode}

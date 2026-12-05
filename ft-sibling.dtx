@@ -283,6 +283,8 @@
 %
 %    \begin{macrocode}
 \newcommand{\ftsblngdef}[2]{% box-name comma-separated-individuals
+  % record the members, for the generation alignment
+  \ft@gx@recsblng{#1}{#2}%
   %
   % calculate the size of the box
   \ft@width=0pt%

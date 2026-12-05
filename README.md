@@ -174,6 +174,13 @@ the marriage box again. The line to the children stays near its own
 spouse. List the connection-pairs in the order of the spouses. `[y]` for
 the first pair and `[e]` for the last one minimize the spaces.
 `\ftgensspreadfalse` stops the lengthening.
+
+The individuals of the same generation are aligned (they start at the
+same position, or the same height in Japanese vertical mode). The lengths
+are written to the aux file, so it takes two runs. The lengths given by
+hand (`[maleline-xlength]` of `\indvdldef`, `[xline]` of `\mrrgdef`) are
+added to the alignment, and a negative one shortens the line.
+`\ftgensalignfalse` stops the alignment.
 ```
 \mrrgdef{couple}{}{husband}{firstwife,secondwife,thirdwife}
 \gensdef{family}{couple}{%

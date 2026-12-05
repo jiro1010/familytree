@@ -30,7 +30,8 @@ define MakePdf
 endef
 
 define MakeFigPdf # tgtname texname
-	$(call Latex, ${2}.tex) && \
+	$(call Latex, ${2}.tex)
+	$(call Latex, ${2}.tex)
 	cd ${Dir} && \
 	${DVIPDFMX} ${2}.dvi && \
 	${PDFCROP} ${2}.pdf $@ && \

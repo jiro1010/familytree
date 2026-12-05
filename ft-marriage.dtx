@@ -424,7 +424,11 @@
   }%
   % remember the arguments, to rebuild the box in \gensdef
   \expandafter\gdef\csname#1mrrgargs\endcsname{{#2}{#3}{#4}{#5}}%
+  % the length given by hand, for the generation alignment
+  \ft@namexdef{#1xline}{\the\dimexpr#5\relax}%
   \ft@mrrg@build\ft@newnamebox{#1}{#2}{#3}{#4}{#5}%
+  % the end of the text of the members, for the generation alignment
+  \ft@gx@textmax{#1}{#2,#3,#4}%
 }
 \ft@alias{mrrgdef}
 \newcommand{\ft@mrrg@rebuild}[1]{% box-name

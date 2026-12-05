@@ -208,88 +208,62 @@
 }
 %    \end{macrocode}
 %
-% \parag{Top margin}
-%
-% \DescribeMacro{\def@calc@xtop}
-%
-%    \begin{macrocode}
-\newcommand{\ft@calc@xtop}[4]{% name parent cpoint kids
-  % top half of kids
-  \ft@len=\dimexpr\ht\@nameuse{#4} - \@nameuse{#4nameCY}pt\relax\relax%
-  % top half of parent cpoint
-  \@tempskipa=\dimexpr\ht\@nameuse{#2} - \@nameuse{#3}pt\relax\relax%
-  %
-  \ifdim\ft@len<\@tempskipa%
-    \ft@len=0pt%
-  \else%
-    \advance\ft@len -\@tempskipa%
-  \fi%
-  \global#1=\ft@len%
-}
-%    \end{macrocode}
-%
-% \parag{Bottom margin}
-%
-% \DescribeMacro{\ft@calc@xbottom}
-%
-%    \begin{macrocode}
-\newcommand{\ft@calc@xbottom}[4]{% name parent cpoint kids
-  % bottom half of kids
-  \ft@len=\@nameuse{#4nameCY}pt\relax%
-  % bottom half of parent cpoint
-  \@tempskipa=\@nameuse{#3}pt\relax%
-  %
-  \ifdim\ft@len=\@tempskipa%
-    \ft@len=0pt%
-    \global\setlength{\ft@depth}{\dp\@nameuse{#2}}%
-    \ifdim\ft@depth<\dp\@nameuse{#4}%
-      \global\setlength{\ft@depth}{\dp\@nameuse{#4}}%
-    \fi%
-  \else%
-    \ifdim\ft@len<\@tempskipa%
-      \ft@len=0pt%
-      \global\setlength{\ft@depth}{\dp\@nameuse{#2}}%
-    \else%
-      \advance\ft@len -\@tempskipa%
-      \global\setlength{\ft@depth}{\dp\@nameuse{#4}}%
-    \fi%
-  \fi%
-  \global#1=\ft@len%
-}
-%    \end{macrocode}
-%
 % \parag{Calculate the box size}
 %
 % \DescribeMacro{\ft@gens@size}
+% Places all the child boxes (so that their |nameCY| meets the
+% connection-point of the parent), taking the baseline of the parent box
+% as the origin, and calculates the top and the bottom of them all.
+% The lowest baseline of them becomes the baseline of the new box (as
+% before), the depth covers the lowest bottom of them, and the position
+% of the parent box is |\ft@xbottom|.
 %
 %    \begin{macrocode}
-\newlength{\ft@xtop}
 \newlength{\ft@xbottom}
+\newlength{\ft@gens@top}
+\newlength{\ft@gens@bot}
+\newlength{\ft@gens@base}
 \newcommand{\ft@gens@size}[2]{% parent-box connect-pair-list
-  \@tempswatrue%
   \ft@width=0pt%
+  % the parent box, its baseline at 0
+  \global\ft@gens@top=\ht\@nameuse{#1}%
+  \global\ft@gens@bot=-\dp\@nameuse{#1}%
+  \global\ft@gens@base=0pt%
   \@for\ft@iter:=#2\do{%
     \expandafter\ft@getpair\ft@iter{#1}%
     \ft@dbgmsg{\ft@cpoint and \ft@kids}%
-    \if@tempswa%
-      \ft@calc@xtop{\ft@xtop}{#1}{\ft@cpoint}{\ft@kids}%
-      \@tempswafalse%
+    % \relax twice: these are skips, and TeX looks for `plus' after
+    % them, expanding (evaluating) the following \ifdim too early.
+    % the baseline of the child box
+    \ft@y=\dimexpr\@nameuse{\ft@cpoint}pt%
+      - \@nameuse{\ft@kids nameCY}pt\relax\relax%
+    \ft@yy=\dimexpr\ft@y + \ht\@nameuse{\ft@kids}\relax\relax% top
+    \ft@c=\dimexpr\ft@y - \dp\@nameuse{\ft@kids}\relax\relax% bottom
+    \ifdim\ft@gens@top<\ft@yy%
+      \global\ft@gens@top=\ft@yy%
     \fi%
+    \ifdim\ft@c<\ft@gens@bot%
+      \global\ft@gens@bot=\ft@c%
+    \fi%
+    \ifdim\ft@y<\ft@gens@base%
+      \global\ft@gens@base=\ft@y%
+    \fi%
+    %
     \setlength{\ft@len}{\wd\@nameuse{\ft@kids}}%
     \ifdim\ft@width<\ft@len%
       \global\ft@width=\ft@len%
     \fi%
   }%
-  \ft@calc@xbottom{\ft@xbottom}{#1}{\ft@cpoint}{\ft@kids}%
-  \ft@dbgmsg{xtop \the\ft@xtop, xbottom \the\ft@xbottom}%
   %
-  %\ft@x=\dimexpr\wd\@nameuse{#1}% - \ft@cmarkbox@length\relax%
-  \ft@x=\wd\@nameuse{#1}\relax% - \ft@cmarkbox@length\relax%
+  \global\ft@xbottom=-\ft@gens@base%
+  \global\ft@depth=\dimexpr\ft@gens@base - \ft@gens@bot\relax\relax%
+  \ft@height=\dimexpr\ft@gens@top - \ft@gens@base\relax\relax%
+  \ft@dbgmsg{xbottom \the\ft@xbottom}%
+  %
+  \ft@x=\wd\@nameuse{#1}\relax%
   \ft@dbgmsg{x \the\ft@x}%
   \advance\ft@width \ft@x%
   \ft@dbgmsg{w \the\ft@width}%
-  \ft@height=\dimexpr\ht\@nameuse{#1} + \ft@xtop + \ft@xbottom\relax%
-  \ft@dbgmsg{kids H \the\ht\@nameuse{\ft@kids}}%
   \ft@dbgmsg{H \strip@pt\ft@height, D \strip@pt\ft@depth}%
 }
 %    \end{macrocode}

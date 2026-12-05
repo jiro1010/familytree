@@ -187,19 +187,22 @@
 % defines the connection-point in the parent box (the former of the pair)
 % as |\ft@cpoint|, and defines the child box name (the latter of the
 % pair) as |\ft@kids|.
+% In a marriage box, a spouse may have both |mrrgCY| (the line from the
+% double line, by |\haschild|) and |nameCY| (by a child mark or a male
+% line). The former is the line to their children, so it takes priority.
 % \smallskip
 %
 %    \begin{macrocode}
 \def\ft@getpair#1#2#3{% connection-pair parent-box-name
   \ft@dbgmsg{args #1, #2, #3}%
-  \@ifundefined{#3#1nameCY}{%
-    \@ifundefined{#3#1mrrgCY}{%
+  \@ifundefined{#3#1mrrgCY}{%
+    \@ifundefined{#3#1nameCY}{%
       \xdef\ft@cpoint{#1nameCY}%
     }{%
-      \xdef\ft@cpoint{#3#1mrrgCY}%
+      \xdef\ft@cpoint{#3#1nameCY}%
     }%
   }{%
-    \xdef\ft@cpoint{#3#1nameCY}%
+    \xdef\ft@cpoint{#3#1mrrgCY}%
   }%
   \xdef\ft@kids{#2}%
 }

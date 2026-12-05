@@ -1,5 +1,5 @@
 
-Dir ?= /tmp
+Dir ?= /tmp/familytree
 export Dir
 InstallDir ?= ${Dir}/texmf-dist
 export InstallDir
@@ -26,6 +26,7 @@ clean:
 	${MAKE} -C figs --no-print-directory $@
 	${MAKE} -C samples --no-print-directory $@
 	${MAKE} -C doc-ja --no-print-directory $@
+	${RM} -r ${Dir}
 
 install: all
 	install -m 444 -pD ${Dir}/${Name}.sty \
@@ -38,6 +39,11 @@ install: all
 #		${InstallDir}/source/latex/${Name}/
 
 ########################################
+
+${Dir}:
+	mkdir ${Dir}
+
+${Dir}/${Name}.sty ${Dir}/${Name}.pdf:| ${Dir}
 
 sty: ${Dir}/${Name}.sty
 ${Dir}/${Name}.sty: ${Name}.ins ${Dtx}

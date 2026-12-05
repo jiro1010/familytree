@@ -1,5 +1,5 @@
 
-Dir ?= /tmp
+Dir ?= /tmp/familytree
 Tgt = ${Dir}/Tokugawa.pdf
 
 LATEX ?= platex -kanji=euc

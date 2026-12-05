@@ -1,5 +1,5 @@
 
-Dir ?= /tmp
+Dir ?= /tmp/familytree
 export Dir
 InstallDir ?= ${Dir}/texmf-dist
 

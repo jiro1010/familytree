@@ -24,9 +24,9 @@ Some LaTeX macros (or commands) to draw a family tree.
 
 # Install
 
-`$ make Dir=/tmp`
+`$ make Dir=/tmp/familytree`
 
-You will get these files under `/tmp`.
+You will get these files under `/tmp/familytree`.
 ```
 familytree.sty
 familytree.pdf

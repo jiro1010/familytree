@@ -1,5 +1,5 @@
 
-Dir ?= /tmp
+Dir ?= /tmp/familytree
 Tgt = ${Dir}/Crawley.pdf
 
 include ../cmd.mk

@@ -156,6 +156,16 @@ To define the generations,
 	{new box name}
 	{parent box name}
 	{list of connection-pair}
+
+connection-pair :=
+	{individual box name in the parent box}
+	{child box name}
+	[alignment]
+
+alignment := where the line from the parent meets the child box
+	c	the center of the line connecting the siblings (default)
+	e	the eldest end of that line
+	y	the youngest end of that line
 ```
 
 ```

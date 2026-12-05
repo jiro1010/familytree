@@ -50,6 +50,12 @@
 % \par
 % In other words, shifted \meta{individual box name}|nameCY| which
 % |\indvdldef| defined.
+%
+% \item \meta{box name}|eldestCY|, \meta{box name}|youngestCY|
+% \par
+% Both ends of the line which connects all the siblings, the eldest
+% (the first element) and the youngest (the last element). |\gensdef|
+% uses them for |[e]| and |[y]|.
 % \end{itemize}
 % \medskip
 %
@@ -188,11 +194,15 @@
   % length = eldest CY - youngest CY
   % and calculate nameCY of the box
   % nameCY = length/2 + youngest CY
+  % also define eldestCY and youngestCY of the box
   %
   \ft@y=\@nameuse{#1\ft@lastcmark nameCY}pt%
   \ft@dbgplot{1,\strip@pt\ft@y}%
   \ft@yy=\@nameuse{#1\ft@firstcmark nameCY}pt%
   \ft@dbgplot{1,\strip@pt\ft@yy}%
+  % both ends, for the alignment in \gensdef
+  \ft@namexdefstrip{#1eldestCY}{\ft@yy}%
+  \ft@namexdefstrip{#1youngestCY}{\ft@y}%
   \ft@len=\dimexpr\ft@yy - \ft@y\relax%
   %
   \ft@c=\dimexpr\ft@len/2 + \ft@y\relax%

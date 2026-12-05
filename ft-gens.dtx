@@ -53,7 +53,8 @@
 % \hspace{4em} \=\kill
 % \texttt{connection-pair :=}\\
 % \> \marg{individual box name in the parent box}\\
-% \> \marg{child box name}
+% \> \marg{child box name}\\
+% \> \oarg{alignment}
 % \end{tabbing}
 % \medskip
 %
@@ -62,6 +63,33 @@
 % the parent, but \meta{parent box} can have multiple lines to one's child.
 % It is \meta{connection-pair} that makes it clear which parent connects
 % to which child box.
+% \smallskip
+%
+% The optional \meta{alignment} specifies where the line from the parent
+% meets the \meta{child box}. It matters when the \meta{child box} is a
+% sibling box.
+% \begin{description}
+% \item[\texttt{c}]
+%   the center of the line connecting the siblings (default)
+% \item[\texttt{e}]
+%   the eldest end of that line. The siblings extend from the line of the
+%   parent to the youngest side.
+% \item[\texttt{y}]
+%   the youngest end of that line. The siblings extend to the eldest side.
+% \end{description}
+% When the children of multiple spouses are connected to a marriage box
+% (the children of the first wife and the second wife, for example), they are placed
+% at the center by default, and their boxes come to overlap as their
+% descendants increase.
+% |[y]| for the first pair and |[e]| for the last pair move the child
+% boxes apart from each other.
+% If the rectangles of the child boxes still overlap, it is logged by
+% |\PackageInfo|.
+%
+% \begin{verbatim}
+% \mrrgdef{couple}{}{husband}{firstwife,secondwife}
+% \gensdef{family}{couple}{{firstwife}{kids1}[y],{secondwife}{kids2}[e]}
+% \end{verbatim}
 %
 % %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % \subsection{Example}
@@ -190,53 +218,84 @@
 % In a marriage box, a spouse may have both |mrrgCY| (the line from the
 % double line, by |\haschild|) and |nameCY| (by a child mark or a male
 % line). The former is the line to their children, so it takes priority.
+% Defines the name of the connection-point in the child box (by the
+% \meta{alignment}) as |\ft@anchor|.
+% The caller puts |\relax| after the connection-pair.
 % \smallskip
 %
 %    \begin{macrocode}
-\def\ft@getpair#1#2#3{% connection-pair parent-box-name
-  \ft@dbgmsg{args #1, #2, #3}%
-  \@ifundefined{#3#1mrrgCY}{%
-    \@ifundefined{#3#1nameCY}{%
+\def\ft@align@c{c}
+\def\ft@align@e{e}
+\def\ft@align@y{y}
+\def\ft@getalign#1[#2]#3\@nil{% ... [alignment] ... \@nil
+  \edef\ft@align{\zap@space#2 \@empty}%
+}
+\def\ft@getpair#1#2#3\relax#4{% connection-pair \relax parent-box-name
+  \ft@dbgmsg{args #1, #2, #3, #4}%
+  \@ifundefined{#4#1mrrgCY}{%
+    \@ifundefined{#4#1nameCY}{%
       \xdef\ft@cpoint{#1nameCY}%
     }{%
-      \xdef\ft@cpoint{#3#1nameCY}%
+      \xdef\ft@cpoint{#4#1nameCY}%
     }%
   }{%
-    \xdef\ft@cpoint{#3#1mrrgCY}%
+    \xdef\ft@cpoint{#4#1mrrgCY}%
   }%
   \xdef\ft@kids{#2}%
+  %
+  \ft@getalign#3[c]\@nil%
+  \xdef\ft@anchor{#2nameCY}%
+  \ifx\ft@align\ft@align@c\else%
+    \ifx\ft@align\ft@align@e%
+      \@ifundefined{#2eldestCY}{}{\xdef\ft@anchor{#2eldestCY}}%
+    \else%
+      \ifx\ft@align\ft@align@y%
+        \@ifundefined{#2youngestCY}{}{\xdef\ft@anchor{#2youngestCY}}%
+      \else%
+        \PackageError{familytree}{%
+          Unknown alignment `\ft@align' for child box `#2'}{%
+          Use c (center), e (eldest end) or y (youngest end).}%
+      \fi%
+    \fi%
+  \fi%
 }
 %    \end{macrocode}
 %
 % \parag{Calculate the box size}
 %
 % \DescribeMacro{\ft@gens@size}
-% Places all the child boxes (so that their |nameCY| meets the
+% Places all the child boxes (so that |\ft@anchor| meets the
 % connection-point of the parent), taking the baseline of the parent box
 % as the origin, and calculates the top and the bottom of them all.
 % The lowest baseline of them becomes the baseline of the new box (as
 % before), the depth covers the lowest bottom of them, and the position
 % of the parent box is |\ft@xbottom|.
+% Logs it if the rectangles of the child boxes of the adjacent pairs
+% overlap. It is not a warning, since the boxes may interlock without
+% real overlap (a deep generations box next to a shallow one).
 %
 %    \begin{macrocode}
 \newlength{\ft@xbottom}
 \newlength{\ft@gens@top}
 \newlength{\ft@gens@bot}
 \newlength{\ft@gens@base}
-\newcommand{\ft@gens@size}[2]{% parent-box connect-pair-list
+\newlength{\ft@gens@prevtop}
+\newlength{\ft@gens@prevbot}
+\newcommand{\ft@gens@size}[3]{% box-name parent-box connect-pair-list
   \ft@width=0pt%
   % the parent box, its baseline at 0
-  \global\ft@gens@top=\ht\@nameuse{#1}%
-  \global\ft@gens@bot=-\dp\@nameuse{#1}%
+  \global\ft@gens@top=\ht\@nameuse{#2}%
+  \global\ft@gens@bot=-\dp\@nameuse{#2}%
   \global\ft@gens@base=0pt%
-  \@for\ft@iter:=#2\do{%
-    \expandafter\ft@getpair\ft@iter{#1}%
-    \ft@dbgmsg{\ft@cpoint and \ft@kids}%
+  \global\let\ft@gens@prev=\relax%
+  \@for\ft@iter:=#3\do{%
+    \expandafter\ft@getpair\ft@iter\relax{#2}%
+    \ft@dbgmsg{\ft@cpoint, \ft@kids and \ft@anchor}%
     % \relax twice: these are skips, and TeX looks for `plus' after
     % them, expanding (evaluating) the following \ifdim too early.
     % the baseline of the child box
     \ft@y=\dimexpr\@nameuse{\ft@cpoint}pt%
-      - \@nameuse{\ft@kids nameCY}pt\relax\relax%
+      - \@nameuse{\ft@anchor}pt\relax\relax%
     \ft@yy=\dimexpr\ft@y + \ht\@nameuse{\ft@kids}\relax\relax% top
     \ft@c=\dimexpr\ft@y - \dp\@nameuse{\ft@kids}\relax\relax% bottom
     \ifdim\ft@gens@top<\ft@yy%
@@ -248,6 +307,26 @@
     \ifdim\ft@y<\ft@gens@base%
       \global\ft@gens@base=\ft@y%
     \fi%
+    % overlap with the previous child box
+    \ifx\ft@gens@prev\relax\else%
+      % overlap = min(tops) - max(bottoms)
+      \@tempdima=\ft@yy%
+      \ifdim\ft@gens@prevtop<\@tempdima \@tempdima=\ft@gens@prevtop\fi%
+      \@tempdimb=\ft@c%
+      \ifdim\ft@gens@prevbot>\@tempdimb \@tempdimb=\ft@gens@prevbot\fi%
+      \ifdim\@tempdima>\@tempdimb%
+        \advance\@tempdima -\@tempdimb%
+        % only logged: the boxes may interlock without real overlap
+        \PackageInfo{familytree}{%
+          In box `#1', the rectangles of child boxes\MessageBreak
+          `\ft@gens@prev' and `\ft@kids'\MessageBreak
+          overlap by \the\@tempdima.\MessageBreak
+          Try the alignment [y] and [e], or an interval box}%
+      \fi%
+    \fi%
+    \global\let\ft@gens@prev=\ft@kids%
+    \global\ft@gens@prevtop=\ft@yy%
+    \global\ft@gens@prevbot=\ft@c%
     %
     \setlength{\ft@len}{\wd\@nameuse{\ft@kids}}%
     \ifdim\ft@width<\ft@len%
@@ -260,7 +339,7 @@
   \ft@height=\dimexpr\ft@gens@top - \ft@gens@base\relax\relax%
   \ft@dbgmsg{xbottom \the\ft@xbottom}%
   %
-  \ft@x=\wd\@nameuse{#1}\relax%
+  \ft@x=\wd\@nameuse{#2}\relax%
   \ft@dbgmsg{x \the\ft@x}%
   \advance\ft@width \ft@x%
   \ft@dbgmsg{w \the\ft@width}%
@@ -290,14 +369,14 @@
       %\ft@namexdefstrip{#1#2nameCY}{\ft@y}%
       %
       \@for\ft@iter:=#3\do{%%
-        \expandafter\ft@getpair\ft@iter{#2}%
-        \ft@dbgmsg{\ft@cpoint and \ft@kids}%
+        \expandafter\ft@getpair\ft@iter\relax{#2}%
+        \ft@dbgmsg{\ft@cpoint, \ft@kids and \ft@anchor}%
         %
         \ft@y=\dimexpr\ft@xbottom + \@nameuse{\ft@cpoint}pt\relax%
         \ft@dbgmsg{parent cpoint \the\ft@y}%
         \ft@dbgplot{\strip@pt\ft@x,\strip@pt\ft@y}%
         %
-        \advance\ft@y  -\@nameuse{\ft@kids nameCY}pt%
+        \advance\ft@y  -\@nameuse{\ft@anchor}pt%
         \ft@dbgmsg{final child y \the\ft@y}%
         \put(\strip@pt\ft@x,\strip@pt\ft@y){%
           \usebox{\@nameuse{\ft@kids}}}%
@@ -318,7 +397,7 @@
   % box-name parent-box-name {{parent-name} {child-name}, ...}
   %
   % calculate the size of the new box
-  \ft@gens@size{#2}{#3}%
+  \ft@gens@size{#1}{#2}{#3}%
   %
   % draw them all
   \ft@gens@layout{#1}{#2}{#3}%

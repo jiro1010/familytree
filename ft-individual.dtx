@@ -192,6 +192,24 @@
 %   \marg{font}
 %   \marg{linestretch}
 % }
+% \medskip
+%
+% \DescribeMacro{\namecenterref}
+% \cmd{\namecenterref\marg{reference text}}
+% \smallskip
+%
+% The lines meet an individual name at the vertical center of the
+% \meta{reference text}, typeset in the font of the names, not at the
+% center of the name itself. So all the names share their baseline,
+% whatever glyphs they have (the descender of `y', for example).
+% By default (empty), it is a kanji (the center of the Japanese virtual
+% body) under pTeX or LuaTeX-ja, and `H' (the center of the capital
+% height) otherwise.
+% For a document of Latin names only processed by pLaTeX,
+% |\namecenterref{H}| puts the lines at the center of the capitals.
+% A name of several lines, which is taller than a strut (by a
+% |minipage[b]|, for example), meets the lines at the center of the name
+% itself, (height $-$ depth)/2, in the horizontal writing.
 %
 % %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % \needspace{12ex}
@@ -459,6 +477,33 @@
 \ft@alias{nameboxcfg}
 %    \end{macrocode}
 %
+% \DescribeMacro{\ftnamecenterref}
+% \DescribeMacro{\namecenterref}
+% \DescribeMacro{\ft@namecenter@auto}
+% The reference text for the vertical center of the names. When it is
+% empty, |\ft@namecenter@auto| gives a kanji under pTeX (|\jis| is
+% defined) or LuaTeX-ja (|\ltjsetparameter| is defined), and `H'
+% otherwise.
+% The kanji is the first one of JIS X 0208 (0x3021, U+4E9C). Every kanji
+% has the same height and depth by JFM, the Japanese virtual body.
+%
+%    \begin{macrocode}
+\def\ft@namecenter@ref{}% empty: automatic
+\newcommand{\ftnamecenterref}[1]{\def\ft@namecenter@ref{#1}}
+\ft@alias{namecenterref}
+\newcommand{\ft@namecenter@auto}{%
+  \ifx\jis\@undefined%
+    \ifx\ltjsetparameter\@undefined%
+      H%
+    \else%
+      \char"4E9C\relax% LuaTeX-ja
+    \fi%
+  \else%
+    \char\jis"3021\relax% pTeX
+  \fi%
+}
+%    \end{macrocode}
+%
 % \parag{Define a box}
 %
 % \DescribeMacro{\ft@name}
@@ -722,19 +767,25 @@
   \setbox\@tempboxa=\hbox{\ft@namebox@font#4}%
   \global\ft@indvdl@nameH=\ht\@tempboxa%
   \global\ft@indvdl@nameD=\dp\@tempboxa%
-  \if@tate%
-    \global\ft@indvdl@nameCY%
-      =\dimexpr(\ft@indvdl@nameH - \ft@indvdl@nameD)/2\relax%
-  \else%
-    \@ifundefined{jlreqsetup}{%
-      % not jlreq
-      \global\ft@indvdl@nameCY=\dimexpr(\ft@indvdl@nameH%
-        - \ft@indvdl@nameD) / 2\relax\relax%
-    }{%
-      % jlreq
-      % magic number! depends on font?
-      \global\ft@indvdl@nameCY=\dimexpr\ft@indvdl@nameH/2 - .66pt\relax%
-    }%
+  % the vertical center of the reference text, not of the name itself,
+  % so that all the names share their baseline
+  \setbox\@tempboxa=\hbox{\ft@namebox@font%
+    \ifx\ft@namecenter@ref\@empty%
+      \ft@namecenter@auto%
+    \else%
+      \ft@namecenter@ref%
+    \fi}%
+  \global\ft@indvdl@nameCY%
+    =\dimexpr(\ht\@tempboxa - \dp\@tempboxa)/2\relax%
+  % a name of several lines (e.g. by a minipage[b]) is taller than a
+  % strut: the center of the name itself, as the lines of the name
+  % do not share the baseline with the others anyway
+  \if@tate\else%
+    \setbox\@tempboxa=\hbox{\ft@namebox@font\strut}%
+    \ifdim\ft@indvdl@nameH>\ht\@tempboxa%
+      \global\ft@indvdl@nameCY%
+        =\dimexpr(\ft@indvdl@nameH - \ft@indvdl@nameD)/2\relax%
+    \fi%
   \fi%
   \ft@dbgmsg{H \the\ft@indvdl@nameH, D \the\ft@indvdl@nameD,%
     CY \the\ft@indvdl@nameCY}%

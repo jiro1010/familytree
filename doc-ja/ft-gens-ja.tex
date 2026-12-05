@@ -49,7 +49,8 @@ along with this package.  If not, see <http://www.gnu.org/licenses/>.
 
 \cmd{connection-pair :=\\
 \hspace{4em}\marg{individual box name in the parent box}\\
-\hspace{4em}\marg{child box name}
+\hspace{4em}\marg{child box name}\\
+\hspace{4em}\oarg{alignment}
 }
 \medskip
 
@@ -62,9 +63,77 @@ along with this package.  If not, see <http://www.gnu.org/licenses/>.
   \marg{parant box}内の人物box名
 \item
   \marg{child box}名
+\item
+  \oarg{alignment}（省略可）
 \end{enumerate}
 
 この二つのboxの\meta{box name}|nameCY|同士を結線する。
+\smallskip
+
+\meta{alignment}は、親からの線を\meta{child box}のどこにつなぐかを指定する。
+\meta{child box}が兄弟姉妹boxの場合に意味を持つ。
+\begin{description}
+\item[\texttt{c}]
+  兄弟姉妹をつなぐ線の中央（既定）
+\item[\texttt{e}]
+  同じ線の長子側の端。兄弟姉妹は親の線から末子の方向へ伸びる。
+\item[\texttt{y}]
+  同じ線の末子側の端。兄弟姉妹は親の線から長子の方向へ伸びる。
+\end{description}
+
+一組の夫婦boxに複数の\meta{connection-pair}をつなぐ場合（先妻の子と後妻
+の子など）、中央揃えのままでは子孫が増えるにつれ子box同士が重なる。
+最初の組に|[y]|、最後の組に|[e]|を指定すれば、子boxは互いに離れる方
+向へ寄る。
+\smallskip
+
+親boxが|\mrrgdef|で作成した婚姻boxで、隣り合う組の子boxが重なる場合、
+|\gensdef|は子boxの間に兄弟姉妹の間隔（|\sblngboxcfg|）が空くよう、二人
+の配偶者の間の婚姻線を延ばして婚姻boxを描き直す。
+延ばした分は、子への線と相手の配偶者との間に入れるので、子への線はそ
+の配偶者の近くに残り、配偶者同士は子が必要とする分だけ離れる。
+子boxの寄せ方は\meta{alignment}に従うので、最初の組に|[y]|、最後の組に
+|[e]|を指定し、間の組は中央のままにすると延ばす量が最小になる。
+配偶者が何人いても、互いの子孫が重ならない最小限の間隔で配置される。
+延ばした長さは|\PackageInfo|でlogに記録する。
+\smallskip
+
+\meta{connection-pair}は、婚姻boxに配置した順（上から、縦書きならば右
+から）に並べること。順序が逆の組の間は延ばさない。
+\smallskip
+
+\DescribeMacro{\ftgensspreadfalse}
+子boxは矩形として比較する。深い世代のboxと浅い世代のboxが隣り合うな
+ど、矩形は重なっても実際には噛み合って重ならない場合は、必要以上に延
+ばすことがある。その場合は|\ftgensspreadfalse|で伸長を止め（
+|\ftgensspreadtrue|で再開）、従来通りinterval boxを挿入する。
+それでも子boxの矩形が重なる場合は|\PackageInfo|でlogに記録する。
+
+\begin{verbatim}
+\mrrgdef{夫婦}{}{夫}{先妻,後妻}
+\gensdef{一家}{夫婦}{{先妻}{先妻の子}[y],{後妻}{後妻の子}[e]}
+\end{verbatim}
+\smallskip
+
+\DescribeMacro{\ftgensalignfalse}
+v3.3以降、同じ世代の人物は、親の名前の長さに関わらず同じ位置（縦書きならば同じ
+高さ）から始まるよう揃える。
+|\gensdef|は、最も外側のboxから世代を数え、各親からの線を、その世代の
+人物のうち最も深い端まで延ばす。子のない人物の端も含めるので、次の世代
+が長い名前や注記と重なることはない。
+子への線ではなく人物名、肩書き、注記が人物の端を決めている場合は、その
+後に人物名から子への線までと同じ間隔（|\nameboxcfg|の第3、第4引数によ
+る）を空け、子への線をそこまで延ばす。最も外側のboxはそれぞれ別の系図として、
+個別に揃える。
+延ばす長さは文書の最後に算出してauxファイルに書き出すので、相互参照と
+同様に二回の処理を要する（長さが変わった場合は`Rerun to get ...'と警告
+する）。
+boxは|\begin{document}|の後で定義すること。
+手作業で指定した長さ（|\indvdldef|の\oarg{maleline-xlength}、
+|\mrrgdef|の\oarg{xline}）は揃えた位置に加える。正ならば更に延ばし、負
+ならば線を短くする。
+|\ftgensalignfalse|とすると、以降の|\gensdef|では揃えない（
+|\ftgensaligntrue|で再開）。
 \smallskip
 
 \meta{child box}には、前述の|\pcdef|同様に、親へつながる線を（一本）持
@@ -182,6 +251,14 @@ along with this package.  If not, see <http://www.gnu.org/licenses/>.
 一方、2の方法では|\sblngdef|の引数は|\indvdldef|されただけで他にはつながれていない
 boxである。このため、上から長い線を描き足しても害は無い。既定義boxを改変
 しないまま、兄弟姉妹boxに閉じた範囲で同じ高さに線を上書きしている。
+
+v3.3以降では、既定で|\gensdef|が世代を自動的に揃える（|\gensdef|の世代
+の揃えを参照）ので、1の方法でも以下の手作業の調整なしに2の方法と同じ結
+果になる。
+この機能を止めるには|\ftgensalignfalse|とする。
+fig3Lily1とfig3Lily3は、手作業の調整を示すため|\ftgensalignfalse|として
+描いている。
+\smallskip
 
 1の方法を採った場合でも線の長さを揃える方法はある。
 |\indvdldef|が持つ線長の増減機能を利用し、

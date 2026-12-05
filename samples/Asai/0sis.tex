@@ -7,7 +7,7 @@
 
 \ftundef{お犬,お犬夫婦}
 \indvdldef{お犬}{\fbox{於犬}}[一時期 茶々の後見]
-\mrrgdef{お犬夫婦}{ivalii,信方,ivalii,信良}{お犬}{}
+\mrrgdef{お犬夫婦}{信方,信良}{お犬}{}
 \gensdef{お犬親子}{お犬夫婦}{%
   {信方}{佐治信方の子},%
   {信良}{元勝}%
@@ -22,7 +22,7 @@
 \ftundef{お市,長政,お市夫婦}
 \indvdldef{お市}{\fbox{於市}}
 \indvdldef[\blank]{長政}{浅井長政}[\haschild]
-\mrrgdef{お市夫婦}{ivali,長政}{お市}{}[\dimexpr\wd\お犬 - \wd\長政]
+\mrrgdef{お市夫婦}{長政}{お市}{}
 \gensdef{お市親子}{お市夫婦}{%
     {長政}{三姉妹}%
 }
@@ -59,15 +59,20 @@
 \end{itemize}
 \bigskip
 
-人物の話からは逸れるが、
+人物の話からは逸れるが、以前はこの図でも子が重ならないよう
 {\texttt{\textbackslash mrrgdef}}
-{interface}
-の欠点が分かった。
-間隔を空けるには
+に
 {\texttt{ivalbox}}
-を挿入するが、
+を挿入して間隔を空け、世代を揃える長さも手作業で指定していた。
+{v3.3}
+以降はどちらも自動的に計算されるので、その必要はなくなった。
+ただし
+{\texttt{ivalbox}}
+を
 {spouse}
-名の前に入れなければならない。
+名の前に入れなければならないという
+{interface}
+の欠点は残っている。
 
 これは良くない。早々に直したいが、さてどうやろう。
 

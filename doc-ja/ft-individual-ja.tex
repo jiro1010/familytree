@@ -96,7 +96,22 @@ along with this package.  If not, see <http://www.gnu.org/licenses/>.
 \par
 配置した人物名の高さの中央
 （縦書きならば幅の中央）
+
+\item \meta{box name}|textX|
+\par
+人物名、肩書き、付加情報の末尾（子への線を含まない）
+
+\item \meta{box name}|lineX|
+\par
+子への線の末尾（線を描いた場合のみ）
+
+\item \meta{box name}|xline|
+\par
+\oarg{maleline xlength}の長さ
 \end{itemize}
+|textX|、|lineX|、|xline|は、|\gensdef|が世代を揃えるのに使う。
+|\sblngdef|と|\mrrgdef|も|textX|（構成員のうち最も遠いもの）を、
+|\mrrgdef|は|xline|（\oarg{xline}）も定義する。
 \bigskip
 
 \needspace{4\baselineskip}
@@ -204,6 +219,21 @@ along with this package.  If not, see <http://www.gnu.org/licenses/>.
   \marg{font}
   \marg{linestretch}
 }
+\smallskip
+
+\DescribeMacro{\namecenterref}
+\cmd{\namecenterref\marg{reference text}}
+
+線は人物名そのものの中央ではなく、人物名と同じfontで組んだ
+\meta{reference text}の高さの中央で人物名に接続する。
+従って、どのような字形を含む人物名（`y'のdescenderなど）でも、全ての人
+物名のbaselineが揃う。
+既定（空）では、pTeXまたはLuaTeX-jaの場合は漢字（和文の仮想ボディの中
+央）、それ以外は`H'（大文字の高さの中央）とする。
+欧文の人物名だけの文書をpLaTeXで処理する場合は、
+|\namecenterref{H}|とすれば大文字の中央で接続する。
+複数行の人物名（|minipage[b]|などによる）でstrutより高い場合は、横書き
+ならば人物名そのものの中央（(height $-$ depth)/2）で接続する。
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{例}
@@ -434,7 +464,7 @@ boxのdepthは最終行のそれに一致させる。
 \meta{box name}という名前のboxを生成する。
 
 \meta{individula name}だけの高さ|\ft@indvdl@nameH|を求め、
-更にdepthも考慮した中点を|\ft@indvdl@nameCY|に定義し、
+|\namecenterref|の高さの中点（depthも考慮）を|\ft@indvdl@nameCY|に定義し、
 以降の接続点の座標算出に用いる。
 
 \meta{child mark}は人物boxの先頭に置き、

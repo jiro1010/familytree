@@ -49,6 +49,14 @@ along with this package.  If not, see <http://www.gnu.org/licenses/>.
 \smallskip
 
 |\sblngdef|同様に間隔を空ける場合はinterval boxを挿入できる。
+\smallskip
+
+このboxを親として|\gensdef|で複数の配偶者の子をつなぐと、子box同士が
+重ならないよう、|\gensdef|が必要な分だけ婚姻線を延ばしてこのboxを描き
+直す（|\gensdef|参照）。
+延ばした分は子への線と相手の配偶者との間に入れるので、子への線は二重
+線の中点ではなく、その配偶者寄りになる。
+延ばした長さは、同じ名前で|\mrrgdef|し直すと破棄される。
 \medskip
 
 |\indvdldef|同様に、後で使用する座標（単位は|pt|）を表す\CS も定義する。
@@ -68,7 +76,9 @@ along with this package.  If not, see <http://www.gnu.org/licenses/>.
 
 \item \meta{box name}\meta{\kern0pt 人物box name}|mrrgCY|
 \par
-婚姻関係box内での|\haschild|属性を持つ人物名と婚姻線との中点
+婚姻関係box内での|\haschild|属性を持つ人物名と婚姻線との中点。
+|\gensdef|が婚姻線を延ばした場合は、子への線が出る点となり、中点では
+なくなる。
 \end{itemize}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

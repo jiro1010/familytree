@@ -168,6 +168,18 @@ alignment := where the line from the parent meets the child box
 	y	the youngest end of that line
 ```
 
+When the parent box is a marriage box (`\mrrgdef`) and the child boxes
+overlap, `\gensdef` lengthens the double lines just enough and draws
+the marriage box again. The line to the children stays near its own
+spouse. List the connection-pairs in the order of the spouses. `[y]` for
+the first pair and `[e]` for the last one minimize the spaces.
+`\ftgensspreadfalse` stops the lengthening.
+```
+\mrrgdef{couple}{}{husband}{firstwife,secondwife,thirdwife}
+\gensdef{family}{couple}{%
+	{firstwife}{kids1}[y],{secondwife}{kids2},{thirdwife}{kids3}[e]}
+```
+
 ```
 connection-pair :=
 	{individual box name in the parent box}

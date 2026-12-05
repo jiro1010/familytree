@@ -83,6 +83,34 @@
 % descendants increase.
 % |[y]| for the first pair and |[e]| for the last pair move the child
 % boxes apart from each other.
+% \smallskip
+%
+% When the parent box is a marriage box made by |\mrrgdef| and the child
+% boxes of the adjacent pairs overlap, |\gensdef| lengthens the double
+% line between the two spouses so that the child boxes keep the space
+% between siblings (|\sblngboxcfg|), and draws the marriage box again.
+% The added length is put between the line to the children and the other
+% spouse, so the line to the children stays near its own spouse, and the
+% spouses move apart only by the length the children need.
+% As the child boxes follow \meta{alignment}, |[y]| for the first pair
+% and |[e]| for the last pair minimize the lengthening, and leave the
+% pairs between at the center.
+% However many spouses with however many descendants, they are placed
+% with the minimal spaces.
+% The added lengths are logged by |\PackageInfo|.
+% \smallskip
+%
+% List the \meta{connection-pair}s in the order of the spouses in the
+% marriage box (from the top, or from the right in Japanese vertical
+% mode). The lines between the pairs in reverse order are not lengthened.
+% \smallskip
+%
+% \DescribeMacro{\ftgensspreadfalse}
+% The child boxes are compared as rectangles. When they interlock
+% without real overlap (a deep generations box next to a shallow one),
+% the lengthening may be more than needed. |\ftgensspreadfalse| stops
+% it (and |\ftgensspreadtrue| restarts), then insert the interval boxes
+% by hand as before.
 % If the rectangles of the child boxes still overlap, it is logged by
 % |\PackageInfo|.
 %
@@ -221,6 +249,9 @@
 % Defines the name of the connection-point in the child box (by the
 % \meta{alignment}) as |\ft@anchor|.
 % The caller puts |\relax| after the connection-pair.
+% When the connection-point is |mrrgCY|, |\ft@cpkind| is |m|, the
+% spouse is |\ft@cpspouse|, and |\ft@cpside| is |A| or |B| (the spouse
+% list which the spouse is in).
 % \smallskip
 %
 %    \begin{macrocode}
@@ -232,6 +263,8 @@
 }
 \def\ft@getpair#1#2#3\relax#4{% connection-pair \relax parent-box-name
   \ft@dbgmsg{args #1, #2, #3, #4}%
+  \xdef\ft@cpspouse{#1}%
+  \gdef\ft@cpkind{n}%
   \@ifundefined{#4#1mrrgCY}{%
     \@ifundefined{#4#1nameCY}{%
       \xdef\ft@cpoint{#1nameCY}%
@@ -240,6 +273,8 @@
     }%
   }{%
     \xdef\ft@cpoint{#4#1mrrgCY}%
+    \gdef\ft@cpkind{m}%
+    \xdef\ft@cpside{\csname#4#1mrrgside\endcsname}%
   }%
   \xdef\ft@kids{#2}%
   %
@@ -347,6 +382,98 @@
 }
 %    \end{macrocode}
 %
+% \parag{Lengthen the double lines}
+%
+% \DescribeMacro{\ifftgensspread}
+% \DescribeMacro{\ft@gens@spread}
+% When the parent box is a marriage box, lengthens the double lines so
+% that the child boxes of the adjacent pairs never overlap.
+% Let $c_i$ be the connection-point of the $i$-th pair, $a_i$ and $b_i$
+% the parts of its child box above and below the point, and $s$ the space.
+% When $c_{i-1}-c_i < b_{i-1}+a_i$ (overlap), it lengthens a double line
+% between them by $b_{i-1}+a_i+s-(c_{i-1}-c_i)$.
+% The added length is put between the line to the children and the other
+% spouse (|\ft@mrrg@line|), so it moves only the points on the side of
+% the other spouse, and increases exactly one $c_{i-1}-c_i$.
+% That is the double line of the latter spouse if it is in the spouse
+% list B (the line is above the spouse), or the one of the former spouse
+% if it is in the list A (the line is below the spouse).
+%
+%    \begin{macrocode}
+\newif\ifftgensspread
+\ftgensspreadtrue
+\newif\ifft@gs@spread
+\newlength{\ft@gs@prevcp}
+\newlength{\ft@gs@prevb}
+\def\ft@kind@m{m}
+\def\ft@side@A{A}
+\def\ft@side@B{B}
+\newcommand{\ft@gs@addx}[2]{% spouse length
+  \expandafter\xdef\csname ft@gs@x@#1\endcsname{%
+    \the\dimexpr\@nameuse{ft@gs@x@#1} + #2\relax}%
+}
+\newcommand{\ft@gens@spread}[3]{% box-name parent-box pair-list
+  \@ifundefined{#2mrrgargs}{}{\ifftgensspread%
+    \global\ft@gs@spreadfalse%
+    \global\let\ft@gs@prev=\relax%
+    \@for\ft@iter:=#3\do{%
+      \expandafter\ft@getpair\ft@iter\relax{#2}%
+      \ifx\ft@cpkind\ft@kind@m%
+        \expandafter\gdef\csname ft@gs@x@\ft@cpspouse\endcsname{0pt}%
+      \fi%
+      \ft@y=\@nameuse{\ft@cpoint}pt\relax\relax% c
+      \ft@yy=\dimexpr\ht\@nameuse{\ft@kids}%
+        - \@nameuse{\ft@anchor}pt\relax\relax% a
+      \ft@c=\dimexpr\@nameuse{\ft@anchor}pt%
+        + \dp\@nameuse{\ft@kids}\relax\relax% b
+      \ifx\ft@gs@prev\relax\else%
+        \ifdim\ft@gs@prevcp<\ft@y\else% in order
+          % overlap = b' + a - (c' - c)
+          \ft@len=\dimexpr\ft@gs@prevb + \ft@yy%
+            - \ft@gs@prevcp + \ft@y\relax\relax%
+          \ifdim\ft@len>.1pt%
+            \advance\ft@len \ft@sblng@vsp%
+            \ifx\ft@cpkind\ft@kind@m\ifx\ft@cpside\ft@side@B%
+              \ft@gs@addx{\ft@cpspouse}{\ft@len}%
+              \ft@len=0pt%
+            \fi\fi%
+            \ifdim\ft@len>0pt%
+              \ifx\ft@gs@prevkind\ft@kind@m\ifx\ft@gs@prevside\ft@side@A%
+                \ft@gs@addx{\ft@gs@prev}{\ft@len}%
+              \fi\fi%
+            \fi%
+          \fi%
+        \fi%
+      \fi%
+      \global\let\ft@gs@prev=\ft@cpspouse%
+      \global\let\ft@gs@prevkind=\ft@cpkind%
+      \global\let\ft@gs@prevside=\ft@cpside%
+      \global\ft@gs@prevcp=\ft@y%
+      \global\ft@gs@prevb=\ft@c%
+    }%
+    % add them to the lines, and draw the marriage box again
+    \@for\ft@iter:=#3\do{%
+      \expandafter\ft@getpair\ft@iter\relax{#2}%
+      \ifx\ft@cpkind\ft@kind@m%
+        \ft@len=\@nameuse{ft@gs@x@\ft@cpspouse}\relax\relax%
+        \ifdim\ft@len>0pt%
+          \global\ft@gs@spreadtrue%
+          \ft@mrrg@getx{#2}{\ft@cpspouse}%
+          \expandafter\xdef\csname ft@mx@#2@\ft@cpspouse\endcsname{%
+            \the\dimexpr\ft@mrrg@x + \ft@len\relax}%
+          \PackageInfo{familytree}{%
+            In box `#1', the double line of `\ft@cpspouse'\MessageBreak
+            in `#2' is lengthened by \the\ft@len}%
+        \fi%
+      \fi%
+    }%
+    \ifft@gs@spread%
+      \ft@mrrg@rebuild{#2}%
+    \fi%
+  \fi}%
+}
+%    \end{macrocode}
+%
 % \parag{Layout}
 %
 % \DescribeMacro{\ft@gens@layout}
@@ -395,6 +522,9 @@
 %    \begin{macrocode}
 \newcommand{\ftgensdef}[3]{%
   % box-name parent-box-name {{parent-name} {child-name}, ...}
+  %
+  % lengthen the double lines, if the parent is a marriage box
+  \ft@gens@spread{#1}{#2}{#3}%
   %
   % calculate the size of the new box
   \ft@gens@size{#1}{#2}{#3}%

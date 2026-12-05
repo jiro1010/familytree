@@ -49,6 +49,16 @@
 %
 % Like |\sblngdef|, the interval box can be inserted if you want more
 % spaces.
+% \smallskip
+%
+% When this box is the parent of |\gensdef| with the children of multiple
+% spouses, |\gensdef| lengthens the double lines as much as needed so
+% that the child boxes never overlap, and draws this box again (see
+% |\gensdef|).
+% The added length is put between the line to the children and the other
+% spouse, so the line to the children comes nearer to its own spouse than
+% the center of the double line.
+% Redefining this box by |\mrrgdef| drops the added lengths.
 % \bigskip
 %
 % Like |\indvdldef|, some connection points are defined. Their origin
@@ -65,7 +75,10 @@
 %
 % \item \meta{box name}\meta{individual box name}|mrrgCY|
 %
-% the center of the double line when any spouse has |\haschild| attribute
+% the center of the double line when any spouse has |\haschild| attribute.
+% When |\gensdef| lengthened the double line, the point where the line to
+% the children starts, which is no longer the center (see
+% |\ft@mrrg@line|).
 % \end{itemize}
 %
 % %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -183,12 +196,25 @@
 %
 % \parag{Parsing}
 %
+% The length which |\gensdef| added to the double line next to a spouse
+% is held by the macro named
+% |ft@mx@|\meta{box name}|@|\meta{spouse box name}, and
+% |\ft@mrrg@getx| sets it to |\ft@mrrg@x|.
+%
 %    \begin{macrocode}
-\newcommand{\ft@mrrg@parse}[1]{% spouse-list
+\newlength{\ft@mrrg@x}
+\newcommand{\ft@mrrg@getx}[2]{% box-name spouse
+  \@ifundefined{ft@mx@#1@#2}{%
+    \global\ft@mrrg@x=0pt%
+  }{%
+    \global\ft@mrrg@x=\@nameuse{ft@mx@#1@#2}\relax%
+  }%
+}
+\newcommand{\ft@mrrg@parse}[2]{% box-name spouse-list
   \global\ft@height=0pt%
   \global\ft@width=0pt%
   \global\ft@box@has@malelinefalse%
-  \@for\ft@iter:=#1\do{%
+  \@for\ft@iter:=#2\do{%
     \ifx\ft@iter\empty\else%
       \xdef\ft@spouse{\ft@iter}%
       \@ifundefined{\ft@iter ival}{%
@@ -204,6 +230,8 @@
           D \the\dp\@nameuse{\ft@spouse}}%
         \global\advance\ft@height \dimexpr\ft@mrrgline@length%
           + 2\ft@mrrgline@sp\relax%
+        \ft@mrrg@getx{#1}{\ft@spouse}%
+        \global\advance\ft@height \ft@mrrg@x%
         \ft@dbgmsg{\ft@spouse, H \the\ft@height}%
       }{}%
       \global\advance\ft@height \dimexpr\ht\@nameuse{\ft@spouse}%
@@ -226,6 +254,10 @@
 % \parag{The double line}
 %
 % \DescribeMacro{\ft@mrrg@line}
+% The line to the children is drawn from the center of the double line,
+% except the length added by |\gensdef| (|\ft@mrrg@x|), which is put on
+% the side of the other spouse. \meta{box name}\meta{spouse}|mrrgside|
+% records the spouse list (|A| or |B|) for |\gensdef|.
 %
 %    \begin{macrocode}
 \newlength{\ft@mrrg@chlen}
@@ -250,8 +282,16 @@
       (0,-2){\@tempcnta}{\line(0,-1){.5}}%
   }%
   \@ifundefined{#2haschild}{}{%
-    \ft@len=#5\relax%
-    \ft@y=\dimexpr\ft@height - \ft@len/2\relax%
+    % the center of the line without the length added by \gensdef
+    % (\ft@mrrg@x), which goes to the side of the other spouse
+    \ft@len=\dimexpr#5 - \ft@mrrg@x\relax%
+    \if@tempswa% spouse list A, the spouse is above the line
+      \ft@y=\dimexpr\ft@height - \ft@len/2\relax%
+      \ft@namexdef{#1#2mrrgside}{A}%
+    \else% spouse list B, the spouse is below the line
+      \ft@y=\dimexpr\ft@height - \ft@mrrg@x - \ft@len/2\relax%
+      \ft@namexdef{#1#2mrrgside}{B}%
+    \fi%
     \put(\strip@pt\dimexpr\ft@x + \@tempskipb,\strip@pt\ft@y)%
         {\line(1,0){\strip@pt\ft@mrrg@chlen}}%
     \ft@dbgplot{\strip@pt\ft@x,\strip@pt\ft@y}%
@@ -305,7 +345,9 @@
   \global\ft@mrrg@ival=0pt%
   \@for\ft@iter:=#2\do{%
     \@ifundefined{\ft@iter ival}{%
-      \@tempskipa=\dimexpr\ft@mrrgline@length + \ft@mrrg@ival\relax%
+      \ft@mrrg@getx{#1}{\ft@iter}%
+      \@tempskipa=\dimexpr\ft@mrrgline@length + \ft@mrrg@ival%
+        + \ft@mrrg@x\relax\relax%
       \if@tempswa%
         \ft@mrrg@name{#1}{\ft@iter}%
         \ft@mrrg@line{#1}{\ft@iter}{\ft@xx}{\ft@mrrgline@sp}%
@@ -329,47 +371,67 @@
 %
 % \DescribeMacro{\ftmrrgdef}
 % \DescribeMacro{\mrrgdef}
+% Holds the arguments as \meta{box name}|mrrgargs|, which
+% |\ft@mrrg@rebuild| uses when |\gensdef| draws the box again.
 %
 %    \begin{macrocode}
-\NewDocumentCommand{\ftmrrgdef}{mmmmO{0pt}}{%
-  % box-name spouse-listA oneself spouse-listB [xline]
-  \ft@xx=\@nameuse{#3nameCX}pt\relax%
-  \ft@mrrg@parse{#2,#3,#4}%
+\newcommand{\ft@mrrg@build}[6]{%
+  % box-command box-name spouse-listA oneself spouse-listB xline
+  \ft@xx=\@nameuse{#4nameCX}pt\relax%
+  \ft@mrrg@parse{#2}{#3,#4,#5}%
   %
-  \advance\ft@width #5%
+  \advance\ft@width #6%
   \global\ft@mrrg@chlen=\dimexpr\ft@width - \ft@xx%
     - \ft@mrrgline@sep/2\relax%
   %
   \ft@theight=\ft@height%
-  \ft@newnamebox{#1}{%
+  #1{#2}{%
     \edef\@w{\strip@pt\ft@width}%
     \edef\@h{\strip@pt\ft@height}%
     \unitlength=1pt\relax% coordinates are in pt
     \begin{picture}(\@w,\@h)%
       \ft@dbgframe{\@w,\@h}%
       %
-      \ft@ifempty{#2}{}{%
+      \ft@ifempty{#3}{}{%
         \@tempswatrue%
-        \ft@mrrg@spouse{#1}{#2}%
+        \ft@mrrg@spouse{#2}{#3}%
       }%
       %
-      \ft@mrrg@name{#1}{#3}%
-      \@ifundefined{#1#3nameCY}{}{%
-        \ft@len=\@nameuse{#1#3nameCY}pt\relax%
+      \ft@mrrg@name{#2}{#4}%
+      \@ifundefined{#2#4nameCY}{}{%
+        \ft@len=\@nameuse{#2#4nameCY}pt\relax%
         \ft@dbgplot{1,\strip@pt\ft@len}%
-        \ft@namexdefstrip{#1nameCY}{\ft@len}%
+        \ft@namexdefstrip{#2nameCY}{\ft@len}%
       }%
-      \@ifundefined{#3hascmark}{}{%
-        \ft@namexdef{#1hascmark}{\@nameuse{#3hascmark}}%
+      \@ifundefined{#4hascmark}{}{%
+        \ft@namexdef{#2hascmark}{\@nameuse{#4hascmark}}%
       }%
       %
-      \ft@ifempty{#4}{}{%
+      \ft@ifempty{#5}{}{%
         \@tempswafalse%
-        \ft@mrrg@spouse{#1}{#4}%
+        \ft@mrrg@spouse{#2}{#5}%
       }%
     \end{picture}%
   }%
-  \ft@nameboxsz{#1}{\ft@theight}{\ft@depth}%
+  \ft@nameboxsz{#2}{\ft@theight}{\ft@depth}%
+}
+\NewDocumentCommand{\ftmrrgdef}{mmmmO{0pt}}{%
+  % box-name spouse-listA oneself spouse-listB [xline]
+  %
+  % forget the lengths which \gensdef added to the lines
+  \@for\ft@iter:=#2,#4\do{%
+    \global\expandafter\let\csname ft@mx@#1@\ft@iter\endcsname=\relax%
+  }%
+  % remember the arguments, to rebuild the box in \gensdef
+  \expandafter\gdef\csname#1mrrgargs\endcsname{{#2}{#3}{#4}{#5}}%
+  \ft@mrrg@build\ft@newnamebox{#1}{#2}{#3}{#4}{#5}%
 }
 \ft@alias{mrrgdef}
+\newcommand{\ft@mrrg@rebuild}[1]{% box-name
+  \expandafter\expandafter\expandafter\ft@mrrg@rebuild@%
+    \csname#1mrrgargs\endcsname{#1}%
+}
+\def\ft@mrrg@rebuild@#1#2#3#4#5{% A oneself B xline box-name
+  \ft@mrrg@build\ft@savenamebox{#5}{#1}{#2}{#3}{#4}%
+}
 %    \end{macrocode}

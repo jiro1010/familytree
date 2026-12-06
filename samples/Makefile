@@ -21,4 +21,5 @@ install: all
 
 ${Tgt}: ${Dir}/%.pdf: %.tex ${Dir}/familytree.sty
 	$(call Latex, $<)
+	$(call Latex, $<)
 	cd ${Dir}; ${DVIPDFMX} $(basename $<).dvi

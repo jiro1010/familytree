@@ -16,5 +16,6 @@ install:
 
 ${Tgt}: ${Dir}/%.pdf: %.tex ${Dir}/familytree.sty
 	$(call Latex, $<)
+	$(call Latex, $<)
 	cd ${Dir}; ${DVIPDFMX} -o a.pdf $(basename $<).dvi
 	${PDFCROP} ${Dir}/a.pdf $@

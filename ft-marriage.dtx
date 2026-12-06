@@ -38,6 +38,7 @@
 % Aligns them in the same column, and connects them by a double line if the
 % marriage is official. If the marriage is not official (|\private|
 % attribute), uses a dashed double line.
+%^^A (dashes of 1.5pt every 3pt, .6pt thick).
 % Those double line is placed at the center of the length of the name of
 % \meta{oneself}.
 % \smallskip
@@ -274,12 +275,16 @@
   }{%
     % this divisor should match the delta_y for multiput
     \ft@len=#5\relax%
-    \ft@len=\dimexpr\ft@len/2 + .5pt\relax%
+    % (\dimexpr rounds the quotient, and the last dash never goes beyond
+    % the length)
+    \ft@len=\dimexpr\ft@len/3 + 0pt\relax%
     \@tempcnta=\dimexpr\ft@len/65536\relax%
+    {\linethickness{.6pt}%
     \multiput(\strip@pt\dimexpr\ft@x - \@tempskipb, \@y)%
-      (0,-2){\@tempcnta}{\line(0,-1){.5}}%
+      (0,-3){\@tempcnta}{\line(0,-1){1.5}}%
     \multiput(\strip@pt\dimexpr\ft@x + \@tempskipb, \@y)%
-      (0,-2){\@tempcnta}{\line(0,-1){.5}}%
+      (0,-3){\@tempcnta}{\line(0,-1){1.5}}%
+    }%
   }%
   \@ifundefined{#2haschild}{}{%
     % the center of the line without the length added by \gensdef

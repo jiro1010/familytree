@@ -3,14 +3,19 @@
 \indvdldef[\blank]{勝家}{柴田勝家}[秀吉との合戦で自害]
 
 \indvdldef{お犬}{\fbox{於犬}}[おいぬ]
-\indvdldef[\blank]{信方}{佐治為興（信方）}[\haschild]
-\indvdldef[\blank]{信良}{細川昭元（信良）}[\haschild]
+% the husbands of お犬, defined again in 0sis (#1: more options)
+\newcommand{\oinuhusbands}[1]{%
+  \indvdldef[\blank]{信方}{佐治為興（信方）}[\haschild#1]%
+  \indvdldef[\blank]{信良}{細川昭元（信良）}[\haschild#1]%
+}
+\oinuhusbands{,\continued[0sis]{\fref{0sis}}}
 \mrrgdef{お犬夫婦}{信方,信良}{お犬}{}[\dimexpr\wd\勝家 - \wd\信方]
 
 \indvdldef{お市}{\fbox{於市}}[おいち,長政の継室,勝家の正室,勝家と
   ともに自害]
 \indvdldef[\blank]{長政}{浅井長政}[あさい あざい？,信長との合戦で自
-  害,\haschild]
+  害,\haschild,
+  \continued[0sis]{\fref{0sis}}]
 \mrrgdef{お市夫婦}{長政,勝家}{お市}{}
 
 \sblngdef{信長兄妹}{信長,ival,お犬夫婦,ival,お市夫婦}

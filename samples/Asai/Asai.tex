@@ -15,6 +15,10 @@
 \usepackage{multicol}
 \columnseprule=\arrayrulewidth
 \usepackage{familytree}
+% \continued[label]{...} links to the figure with hyperref
+% (final: against the class option draft)
+\usepackage[dvipdfmx,final]{hyperref}
+\usepackage{pxjahyper}
 
 \ftoptboxcfg{}{}{}{1}
 \ftsblngboxcfg{.75\baselineskip}
@@ -31,12 +35,17 @@ familytree sample
 \textgt{\large Àõ°æ»°»ÐËå²È·Ï¿Þ}
 \bigskip
 
+% a reference to the figure which continues
+\newcommand{\fref}[1]{\texttt{(#1)}}
+
 \newcommand{\f}[1]{%
   \iftate%
   \tatechuyoko{\texttt{(#1)}}%
   \else%
   \texttt{(#1)}%
   \fi%
+  \ifdefined\phantomsection\phantomsection\fi%
+  \label{#1}% (the target of \continued)
   \medskip%
   %
   \input{#1}%

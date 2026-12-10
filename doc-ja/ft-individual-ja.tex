@@ -165,6 +165,27 @@ along with this package.  If not, see <http://www.gnu.org/licenses/>.
 |\ftfemaleline|、
 |\ftpatrilineal|、
 |\ftmatrilineal|と同義。
+
+\item |\continued|\oarg{label}\marg{text},
+|\ftcontinued|\oarg{label}\marg{text}
+\par
+|\maleline|と共に用い、子への線を矢印(\texttt{picture}環境の
+|\vector|)とし、その末端に\meta{text}を\meta{additional info}の書
+体で置き、子孫が別の図に続くことを示す。例えば|\continued{図2}|。
+縦書きでは矢印は下を向く。
+|\maleline|の代わりに|\haschild|と共に用いると、|\mrrgdef|の子への
+線が矢印となり、その後に\meta{text}が続く。
+\meta{text}を空にした|\continued{}|は矢印のみとなる。
+\textsf{hyperref} パッケージが読み込まれていれば、
+|\hyperref|\oarg{label}\marg{text}と同様に、\meta{text}は
+続きの図に|\label|で付けた\meta{label}へのリンクとなる。
+例えば|\continued[fig2]{図2}|。
+\textsf{hyperref}がなければ\meta{label}は無視される。
+\meta{label}にコンマは使えない。
+|\sblngdef|はこの線を揃えるために延ばさないので、線は\meta{text}の
+位置で終わる。
+\meta{text}の高さと深さも配置の計算に含めるので、\meta{text}に
+|\tatechuyoko|を使うと、隣と重ならずに兄弟の間隔が広がる。
 \end{itemize}
 \bigskip
 

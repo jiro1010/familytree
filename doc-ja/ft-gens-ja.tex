@@ -143,6 +143,18 @@ boxは|\begin{document}|の後で定義すること。
 ならば線を短くする。
 |\ftgensalignfalse|とすると、以降の|\gensdef|では揃えない（
 |\ftgensaligntrue|で再開）。
+
+\DescribeMacro{\gensheading}
+\cmd{\gensheading\marg{new box name}\marg{root box name}\marg{label list}}
+\medskip
+
+これは、\meta{root box}（系図の最も外側のbox）と同じ幅（最後のラベルがはみ出す場合はその端まで）の、世代の見出しの
+boxを定義する。コンマで区切ったラベルを、根の世代から順に各世代の位置
+に置く。系図のすぐ上（縦書きならば右）に置く。例えば
+|\vbox{\hbox{\usebox{\見出し}}\hbox{\usebox{\系図}}}|。
+各世代の位置はauxファイルの世代揃えの情報から得るので、これも二回の処
+理を要し、世代揃えが有効であること（|\ftgensalignfalse|でないこと）が
+必要。
 \smallskip
 
 \meta{child box}には、前述の|\pcdef|同様に、親へつながる線を（一本）持

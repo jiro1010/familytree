@@ -155,6 +155,21 @@
 % |\ftgensalignfalse| stops the alignment for the following |\gensdef|s
 % (and |\ftgensaligntrue| restarts).
 %
+% \DescribeMacro{\gensheading}
+% \cmd{\gensheading\marg{new box name}\marg{root box name}%
+%   \marg{label list}}
+% \medskip
+%
+% Defines a box of the headings of the generations, as wide as
+% \meta{root box} (the outermost box of a tree), or wider when the last label goes
+% beyond it: the comma-separated
+% labels are placed at the columns of the generations, from the
+% generation of the root. Put it right above the tree, e.g.
+% |\vbox{\hbox{\usebox{\heading}}|\allowbreak|\hbox{\usebox{\tree}}}|.
+% The columns come from the generation alignment in the aux file, so it
+% takes two runs too, and it needs the alignment (not
+% |\ftgensalignfalse|).
+%
 % %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % \subsection{Example}
 %
@@ -727,8 +742,13 @@
     \expandafter\xdef\csname ft@gx@x@#1@#2\endcsname{\the\ft@len}%
   }%
 }
+\def\ft@gx@Lkeys{}
+\newcommand{\ft@gx@setL}[2]{% root@generation length (from the aux file)
+  \expandafter\xdef\csname ft@gx@aL@#1\endcsname{#2}%
+}
 \newcommand{\ft@gx@maxL}[1]{% root@generation, with \ft@len
   \@ifundefined{ft@gx@L@#1}{%
+    \ft@gx@append{ft@gx@Lkeys}{#1}%
     \expandafter\xdef\csname ft@gx@L@#1\endcsname{\the\ft@len}%
   }{%
     \ifdim\ft@len>\csname ft@gx@L@#1\endcsname\relax%
@@ -822,6 +842,23 @@
       }%
     }%
   }%
+  % the width of each generation, for \ftgensheading
+  \if@filesw%
+    \@for\ft@gx@r:=\ft@gx@Lkeys\do{%
+      \immediate\write\@auxout{\string\ft@gx@setL{\ft@gx@r}%
+        {\csname ft@gx@L@\ft@gx@r\endcsname}}%
+      \@ifundefined{ft@gx@aL@\ft@gx@r}{}{%
+        \@tempdima=\csname ft@gx@aL@\ft@gx@r\endcsname\relax%
+        \advance\@tempdima -\csname ft@gx@L@\ft@gx@r\endcsname\relax%
+        \ifdim\@tempdima<0pt \@tempdima=-\@tempdima\fi%
+        \ifdim\@tempdima>.01pt \global\ft@gx@changedtrue\fi%
+      }%
+    }%
+  \fi%
+  % a heading without the width of a generation which exists
+  \@for\ft@gx@r:=\ft@gx@headkeys\do{%
+    \@ifundefined{ft@gx@L@\ft@gx@r}{}{\global\ft@gx@changedtrue}%
+  }%
   \ifft@gx@changed%
     \PackageWarningNoLine{familytree}{%
       The lengths for the generation alignment have\MessageBreak
@@ -829,6 +866,7 @@
   \fi%
   % the aux file is read again at the end, ignore them then
   \global\let\ft@gx@set=\@gobbletwo%
+  \global\let\ft@gx@setL=\@gobbletwo%
 }
 \AtEndDocument{\ft@gx@finish}
 %    \end{macrocode}
@@ -946,6 +984,51 @@
   \ft@nameboxsz{#1}{\ft@height}{\ft@depth}%
 }
 \ft@alias{gensdef}
+%    \end{macrocode}
+%
+% \DescribeMacro{\ftgensheading}
+% \DescribeMacro{\gensheading}
+% A box of the headings of the generations, as wide as \meta{root box}
+% or the end of the last label: each label is placed at the column of its generation, which is the sum
+% of the widths of the previous generations (|ft@gx@aL@|, from the aux
+% file).
+%
+%    \begin{macrocode}
+\def\ft@gx@headkeys{}
+\newcommand{\ftgensheading}[3]{% new-box-name root-box-name label-list
+  \ft@newnamebox{#1}{%
+    \hbox{%
+      \ft@x=0pt% the column of the generation
+      \ft@len=0pt% the current position
+      \@tempcnta=-1 % the previous generation
+      \@tempdima=0pt% the end of the labels
+      \@for\ft@iter:=#3\do{%
+        \ifnum\@tempcnta<0 \else%
+          \@ifundefined{ft@gx@aL@#2@\the\@tempcnta}{%
+            \ft@gx@append{ft@gx@headkeys}{#2@\the\@tempcnta}}{%
+            \advance\ft@x%
+              \csname ft@gx@aL@#2@\the\@tempcnta\endcsname\relax%
+          }%
+        \fi%
+        \advance\@tempcnta 1 %
+        \hskip\dimexpr\ft@x - \ft@len\relax%
+        \setbox\@tempboxa=\hbox{\ft@iter}%
+        % the end of the label, which may go beyond the tree
+        \ifdim\dimexpr\ft@x + \wd\@tempboxa\relax>\@tempdima%
+          \@tempdima=\dimexpr\ft@x + \wd\@tempboxa\relax%
+        \fi%
+        \rlap{\box\@tempboxa}%
+        \ft@len=\ft@x%
+      }%
+      % as wide as the tree, or the last label if it goes beyond
+      \ifdim\@tempdima<\wd\csname#2\endcsname%
+        \@tempdima=\wd\csname#2\endcsname%
+      \fi%
+      \hskip\dimexpr\@tempdima - \ft@len\relax%
+    }%
+  }%
+}
+\ft@alias{gensheading}
 %    \end{macrocode}
 %
 % %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

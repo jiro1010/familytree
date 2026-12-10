@@ -172,6 +172,9 @@ alignment := where the line from the parent meets the child box
 	y	the youngest end of that line
 ```
 
+`\gensheading{new box}{root box}{label,label,...}` makes a box of the
+headings of the generations, as wide as the tree, to be put above it.
+
 When the parent box is a marriage box (`\mrrgdef`) and the child boxes
 overlap, `\gensdef` lengthens the double lines just enough and draws
 the marriage box again. The line to the children stays near its own

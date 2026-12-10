@@ -1,6 +1,6 @@
 
 Dir ?= /tmp/familytree
-Tgt = ${Dir}/Crawley.pdf
+Tgt = ${Dir}/Crawley.pdf ${Dir}/Victoria.pdf
 
 include ../cmd.mk
 
@@ -14,8 +14,7 @@ clean:
 	do ${MAKE} -C ${CURDIR}/$${i} $@; done
 
 install: all
-	install -m 444 -pD ${Tgt} \
-		${InstallDir}/source/latex/${Name}/$(notdir ${Tgt})
+	install -m 444 -pD -t ${InstallDir}/source/latex/${Name} ${Tgt}
 	for i in Asai Tokugawa; \
 	do ${MAKE} -C ${CURDIR}/$${i} $@; done
 

@@ -32,6 +32,7 @@ familytree.sty
 familytree.pdf
 familytree-ja.pdf
 Crawley.pdf
+Victoria.pdf
 Asai.pdf
 Tokugawa.pdf
 ```
@@ -45,6 +46,7 @@ tex/latex/familytree.sty
 source/latex/familytree/familytree.pdf
 source/latex/familytree/familytree-ja.pdf
 source/latex/familytree/Crawley.pdf
+source/latex/familytree/Victoria.pdf
 source/latex/familytree/Asai.pdf
 source/latex/familytree/Tokugawa.pdf
 ```

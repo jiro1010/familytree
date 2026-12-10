@@ -1,0 +1,169 @@
+\documentclass{article}
+\AtBeginDvi{\special{papersize=\the\paperwidth,\the\paperheight}}
+
+\input{../fonts}
+\usepackage[dvipdfm,a4paper,hmargin=15mm,vmargin=15mm]{geometry}
+\usepackage{xcolor}
+\usepackage{familytree}
+\namecenterref{H}% Latin names only, while processed by pLaTeX
+% \nameboxcfg{}{}{}{1em}
+
+% id name [notes]
+\NewDocumentCommand{\p}{O{\ftbiological}mmO{}}{\indvdldef[#1]{#2}{#3}[#4]}
+
+% the headings of the generations
+\newcommand{\gh}[1]{\textcolor{black!60}{\small\textsl{\shortstack[l]{#1}}}}
+\newcommand{\hdthree}{,\gh{Children},\gh{Grand-\\children}}
+\newcommand{\hdfour}{,\gh{Children},\gh{Grand-\\children},%
+  \gh{Great-grand-\\children}}
+\newcommand{\hdfive}{,\gh{Children},\gh{Grand-\\children},%
+  \gh{Great-grand-\\children},\gh{Great-great-\\grandchildren}}
+
+% every figure starts from Queen Victoria and Prince Albert
+\newcommand{\figtree}[4]{% figure-number title child-box headings
+  \subsection*{Fig.~#1:\enspace #2}%
+  \ftundef{Victoria,Albert,VicAlb}%
+  \p[\fttop]{Victoria}{Victoria}[Queen of the,United Kingdom]%
+  \p[\fttop]{Albert}{Albert}[Prince Consort,\haschild]%
+  \mrrgdef{VicAlb}{}{Victoria}{Albert}%
+  \gensdef{tree#1}{VicAlb}{{Albert}{#3}}%
+  \gensheading{treeH#1}{tree#1}{#4}%
+  \noindent
+  \fbox{\vbox{\hbox{\usebox{\csname treeH#1\endcsname}}%
+    \vskip.5\baselineskip
+    \hbox{\usebox{\csname tree#1\endcsname}}}}%
+  \par
+}
+
+\begin{document}
+\pagestyle{empty}
+
+familytree pkg sample
+
+\section*{\textsl{The Grandmother of Europe}}
+
+Queen Victoria and Prince Albert had nine children, 42 grandchildren
+and 87 great-grandchildren, and many of them married into the royal
+houses of Europe.
+The following figures draw, down to the great-great-grandchildren, only
+the emperors, the kings and the queens regnant, the empresses and the
+queens consort, and the descendants who lead to them.
+Both figures start from the couple: fig.~1 for the first three
+children who have such descendants, and fig.~2 for the other three.
+
+The headings of the generations tell at a glance who is whose
+contemporary, which the lines of the trees alone do not, and they are
+the same in both figures.
+In the column of the grandchildren stand the German Emperor Wilhelm II,
+King George V and Empress Alexandra of Russia, born Alix (fig.~1): the First World War was fought among the cousins.
+Two generations later, the column of the great-great-grandchildren
+holds the sovereigns of the United Kingdom, Norway, Denmark, Sweden and
+Spain, who reigned together from 1991 to 2014, and of Greece, Romania
+and Yugoslavia until their monarchies were abolished.
+Three married couples are in this column, though they come down from
+different children of the queen:
+Juan Carlos I (fig.~2) and Sofia (fig.~1),
+Constantine II (fig.~1) and Anne-Marie (fig.~2), and
+Peter II (fig.~2) and Alexandra (fig.~1).
+On the other hand, King Paul and Queen Frederica of the Hellenes
+(fig.~1) married across the columns: she is a great-great-grandchild,
+and he is a great-grandchild.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\p{Frederica}{Frederica}[Queen of,the Hellenes,m. Paul]
+\p{ViktoriaLuise}{Viktoria Luise}[Duchess,of Brunswick,\maleline]
+\pcdef{ViktoriaLuisepc}{ViktoriaLuise}{Frederica}
+\p{WilhelmII}{Wilhelm II}[German Emperor,\maleline]
+\pcdef{WilhelmIIpc}{WilhelmII}{ViktoriaLuisepc}
+
+\p{GeorgeII}{George II}[King of,the Hellenes,m. Elisabeth]
+\p{AlexandraG}{Alexandra}[Queen of,Yugoslavia,m. Peter II]
+\p{AlexanderG}{Alexander}[King of,the Hellenes,\maleline]
+\pcdef{AlexanderGpc}{AlexanderG}{AlexandraG}
+\p{ConstantineII}{Constantine II}[King of,the Hellenes,m. Anne-Marie]
+\p{Sofia}{Sofia}[Queen of Spain,m. Juan Carlos I]
+\sblngdef{PaulCh}{ConstantineII,Sofia}
+\p{Paul}{Paul}[King of,the Hellenes,m. Frederica,\maleline]
+\pcdef{Paulpc}{Paul}{PaulCh}
+\sblngdef{SophieCh}{GeorgeII,AlexanderGpc,Paulpc}
+\p{Sophie}{Sophie}[Queen of,the Hellenes,\maleline]
+\pcdef{Sophiepc}{Sophie}{SophieCh}
+
+\sblngdef{VickyCh}{WilhelmIIpc,ival,Sophiepc}
+\p{Vicky}{Victoria}[Princess Royal,German Empress,\maleline]
+\pcdef{Vickypc}{Vicky}{VickyCh}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\p{EdwardVIII}{Edward VIII}[King of the,United Kingdom]
+\p{ElizabethII}{Elizabeth II}[Queen of the,United Kingdom]
+\p{GeorgeVI}{George VI}[King of the,United Kingdom,\maleline]
+\pcdef{GeorgeVIpc}{GeorgeVI}{ElizabethII}
+\sblngdef{GeorgeVCh}{EdwardVIII,GeorgeVIpc}
+\p{GeorgeV}{George V}[King of the,United Kingdom,\maleline]
+\pcdef{GeorgeVpc}{GeorgeV}{GeorgeVCh}
+
+\p{HaraldV}{Harald V}[King of Norway]
+\p{OlavV}{Olav V}[King of Norway,\maleline]
+\pcdef{OlavVpc}{OlavV}{HaraldV}
+\p{Maud}{Maud}[Queen of Norway,\maleline]
+\pcdef{Maudpc}{Maud}{OlavVpc}
+
+\sblngdef{EdwardCh}{GeorgeVpc,ival,Maudpc}
+\p{EdwardVII}{Edward VII}[King of the,United Kingdom,\maleline]
+\pcdef{EdwardVIIpc}{EdwardVII}{EdwardCh}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\p{LouiseB}{Louise}[Queen of Sweden]
+\p{VictoriaH}{Victoria}[Marchioness of,Milford Haven,\maleline]
+\pcdef{VictoriaHpc}{VictoriaH}{LouiseB}
+\p{Alix}{Alix}[Empress of Russia,(Alexandra)]
+\sblngdef{AliceCh}{VictoriaHpc,ival,Alix}
+\p{Alice}{Alice}[Grand Duchess,of Hesse,\maleline]
+\pcdef{Alicepc}{Alice}{AliceCh}
+
+\sblngdef{ChA}{Vickypc,ival,EdwardVIIpc,ival,Alicepc}
+\figtree{1}{Victoria, Edward VII and Alice}{ChA}{\hdfive}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\p{MichaelI}{Michael I}[King of Romania]
+\p{CarolII}{Carol II}[King of Romania,\maleline]
+\pcdef{CarolIIpc}{CarolII}{MichaelI}
+\p{ElisabethR}{Elisabeth}[Queen of,the Hellenes,m. George II]
+\p{PeterII}{Peter II}[King of,Yugoslavia,m. Alexandra]
+\p{MariaR}{Maria}[Queen of,Yugoslavia,\maleline]
+\pcdef{MariaRpc}{MariaR}{PeterII}
+\sblngdef{MarieCh}{CarolIIpc,ElisabethR,MariaRpc}
+\p{Marie}{Marie}[Queen of Romania,\maleline]
+\pcdef{Mariepc}{Marie}{MarieCh}
+\p{Alfred}{Alfred}[Duke of Saxe-Coburg,and Gotha,\maleline]
+\pcdef{Alfredpc}{Alfred}{Mariepc}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\p{CarlXVI}{Carl XVI Gustaf}[King of Sweden]
+\p{GustafA}{Gustaf Adolf}[Duke of,V\"{a}sterbotten,\maleline]
+\pcdef{GustafApc}{GustafA}{CarlXVI}
+\p{MargretheII}{Margrethe II}[Queen of Denmark]
+\p{AnneMarie}{Anne-Marie}[Queen of,the Hellenes,m. Constantine II]
+\sblngdef{IngridCh}{MargretheII,AnneMarie}
+\p{Ingrid}{Ingrid}[Queen of Denmark,\maleline]
+\pcdef{Ingridpc}{Ingrid}{IngridCh}
+\sblngdef{MargaretCh}{GustafApc,Ingridpc}
+\p{Margaret}{Margaret}[Crown Princess,of Sweden,\maleline]
+\pcdef{Margaretpc}{Margaret}{MargaretCh}
+\p{Arthur}{Arthur}[Duke of Connaught,\maleline]
+\pcdef{Arthurpc}{Arthur}{Margaretpc}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\p{JuanCarlos}{Juan Carlos I}[King of Spain,m. Sofia]
+\p{Juan}{Juan}[Count of,Barcelona,\maleline]
+\pcdef{Juanpc}{Juan}{JuanCarlos}
+\p{Ena}{Victoria Eugenie}[Queen of Spain,\maleline]
+\pcdef{Enapc}{Ena}{Juanpc}
+\p{Beatrice}{Beatrice}[Princess Henry,of Battenberg,\maleline]
+\pcdef{Beatricepc}{Beatrice}{Enapc}
+
+\sblngdef{ChB}{Alfredpc,ival,Arthurpc,ival,Beatricepc}
+\clearpage
+\figtree{2}{Alfred, Arthur and Beatrice}{ChB}{\hdfive}
+
+\end{document}

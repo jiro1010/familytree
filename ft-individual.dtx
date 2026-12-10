@@ -138,6 +138,9 @@
 % \end{itemize}
 % \bigskip
 %
+% The items of \oarg{additional info} are typeset as they are (not
+% expanded beforehand), so they can contain any command, e.g.
+% |[\fbox{later the 15th shogun}]|.
 % For \oarg{additional info}, you can specify any of these attributes.
 %
 % \begin{itemize}
@@ -409,26 +412,44 @@
 % generated using \meta{box-name}.
 % Other than the attributes are appended another list, \meta{list} which
 % will be printed later.
+% The items are never expanded here, so that any command (|\fbox|, for
+% example) can be in \meta{additional info}: an attribute is an item of
+% a single token, compared by |\ifx| (so the aliases made by |\let| work
+% too), and the others are appended as they are.
 %
 %    \begin{macrocode}
+\def\ft@optkind#1#2\@nil{% first-token rest \@nil -> \ft@opt@kind
+  \def\ft@opt@kind{}%
+  \def\ft@opt@rest{#2}%
+  \ifx\ft@opt@rest\@empty%
+    \ifx\ftmaleline#1\def\ft@opt@kind{m}\fi%
+    \ifx\fthaschild#1\def\ft@opt@kind{h}\fi%
+    \ifx\ftprivate#1\def\ft@opt@kind{p}\fi%
+  \fi%
+}
+\def\ft@opt@m{m}
+\def\ft@opt@h{h}
+\def\ft@opt@p{p}
 \newcommand{\ft@optlist}[3]{% list box-name option-list
-  \edef\@male{\ftmaleline}%
-  \edef\@hasch{\fthaschild}%
-  \edef\@priv{\ftprivate}%
-  \@for\ft@iter:=#3\do{%
-    \edef\@opt{\ft@iter}%
-    \ft@dbgmsg{\@opt}%
-    \ifx\@opt\@male%
+  % (\@for expands the first token of a list given directly)
+  \def\ft@optlist@l{#3}%
+  \@for\ft@iter:=\ft@optlist@l\do{%
+    \def\ft@opt@kind{}%
+    \ifx\ft@iter\@empty\else%
+      \expandafter\ft@optkind\ft@iter\@nil%
+    \fi%
+    \ft@dbgmsg{\detokenize\expandafter{\ft@iter}}%
+    \ifx\ft@opt@kind\ft@opt@m%
       \global\ft@malelinetrue%
       \ft@namexdef{#2hasmaleline}{\ftmaleline}%
     \else%
-      \ifx\@opt\@hasch%
+      \ifx\ft@opt@kind\ft@opt@h%
         \ft@namexdef{#2haschild}{\fthaschild}%
       \else%
-        \ifx\@opt\@priv%
+        \ifx\ft@opt@kind\ft@opt@p%
           \ft@namexdef{#2private}{\ftprivate}%
         \else%
-          \ft@list@append{#1}{\@opt}%
+          \expandafter\ft@list@append\expandafter#1\expandafter{\ft@iter}%
         \fi%
       \fi%
     \fi%

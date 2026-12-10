@@ -232,10 +232,11 @@
 % \NoDescription
 %    \begin{macrocode}
 \newcommand{\ft@list@append}[2]{% list element
+  % the element is not expanded
   \ifx#1\empty%
-  \xdef#1{#2}%
+  \xdef#1{\unexpanded{#2}}%
   \else%
-  \xdef#1{#1,#2}%
+  \xdef#1{\unexpanded\expandafter{#1},\unexpanded{#2}}%
   \fi%
 }
 \iffalse

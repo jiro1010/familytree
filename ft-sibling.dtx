@@ -173,14 +173,15 @@
 %
 %    \begin{macrocode}
 \newcommand{\ft@sblng@maleline}[2]{% sibling y
-  \@ifundefined{#1hasmaleline}{}{%
+  % (not for a continued line, which ends at its label)
+  \@ifundefined{#1hasmaleline}{}{\@ifundefined{#1continued}{%
     \ft@x=\@nameuse{#1nameX}pt\relax%
     \ifdim\ft@x<\ft@width%
       \put(\strip@pt\ft@x,\strip@pt#2){%
         \line(1,0){\strip@pt\dimexpr\ft@width - \ft@x}%
       }%
     \fi%
-  }%
+  }{}}%
 }
 %    \end{macrocode}
 %

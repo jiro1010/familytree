@@ -211,7 +211,9 @@
     \global\ft@mrrg@x=\@nameuse{ft@mx@#1@#2}\relax%
   }%
 }
+\newlength{\ft@mrrg@contW}
 \newcommand{\ft@mrrg@parse}[2]{% box-name spouse-list
+  \global\ft@mrrg@contW=0pt%
   \global\ft@height=0pt%
   \global\ft@width=0pt%
   \global\ft@box@has@malelinefalse%
@@ -221,6 +223,17 @@
       \@ifundefined{\ft@iter ival}{%
         \@ifundefined{\ft@spouse haschild}{}{%
           \global\ft@box@has@malelinetrue%
+          % the text of the continuation after the line to the children
+          \@ifundefined{\ft@spouse continued}{}{%
+            \ft@cont@sbox{\ft@spouse}%
+            \ifdim\wd\ft@contbox>\z@%
+              \ft@len=\dimexpr\ft@namebox@maleline@sp + \wd\ft@contbox%
+                \relax\relax% (a skip register)
+              \ifdim\ft@mrrg@contW<\ft@len%
+                \global\ft@mrrg@contW=\ft@len\relax%
+              \fi%
+            \fi%
+          }%
         }%
         \setlength{\ft@len}{\wd\@nameuse{\ft@spouse}}%
         \ifdim\ft@width<\ft@len%
@@ -297,8 +310,23 @@
       \ft@y=\dimexpr\ft@height - \ft@mrrg@x - \ft@len/2\relax%
       \ft@namexdef{#1#2mrrgside}{B}%
     \fi%
-    \put(\strip@pt\dimexpr\ft@x + \@tempskipb,\strip@pt\ft@y)%
-        {\line(1,0){\strip@pt\ft@mrrg@chlen}}%
+    \@ifundefined{#2continued}{%
+      \put(\strip@pt\dimexpr\ft@x + \@tempskipb,\strip@pt\ft@y)%
+          {\line(1,0){\strip@pt\ft@mrrg@chlen}}%
+    }{% an arrow, and the text of the continuation at its end
+      \put(\strip@pt\dimexpr\ft@x + \@tempskipb,\strip@pt\ft@y){%
+        \ifdefined\tbaselineshift\tbaselineshift\z@\fi%
+        \vector(1,0){\strip@pt\ft@mrrg@chlen}}%
+      \ft@cont@sbox{#2}%
+      \ifdim\wd\ft@contbox>\z@%
+        % (its center on the line; parentheses cannot be in \put)
+        \@tempdima=\dimexpr\ft@y%
+          - (\ht\ft@contbox - \dp\ft@contbox)/2\relax%
+        \put(\strip@pt\dimexpr\ft@x + \@tempskipb + \ft@mrrg@chlen%
+               + \ft@namebox@maleline@sp\relax,\strip@pt\@tempdima)%
+            {\usebox{\ft@contbox}}%
+      \fi%
+    }%
     \ft@dbgplot{\strip@pt\ft@x,\strip@pt\ft@y}%
     \ft@namexdefstrip{#1#2mrrgCY}{\ft@y}%
   }%
@@ -325,7 +353,7 @@
     \ft@y=\dimexpr\ft@height + \@nameuse{#2nameCY}pt\relax%
     \ft@len=\dimexpr\ft@width - \@nameuse{#2nameX}pt%
       %- \ft@namebox@maleline@sp%
-      \relax%
+      - \ft@mrrg@contW\relax%
     \put(\strip@pt\ft@x,\strip@pt\ft@y){\line(1,0){\strip@pt\ft@len}}%
     \ft@namexdefstrip{#1#2nameCY}{\ft@y}%
   }%
@@ -388,6 +416,8 @@
   \advance\ft@width #6%
   \global\ft@mrrg@chlen=\dimexpr\ft@width - \ft@xx%
     - \ft@mrrgline@sep/2\relax%
+  % the text of the continuation follows the line to the children
+  \advance\ft@width \ft@mrrg@contW%
   %
   \ft@theight=\ft@height%
   #1{#2}{%

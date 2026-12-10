@@ -163,6 +163,29 @@
 % |\ftfemaleline|,
 % |\ftpatrilineal|,
 % |\ftmatrilineal| are all equivalent.
+%
+% \item |\continued|\oarg{label}\marg{text} or
+% |\ftcontinued|\oarg{label}\marg{text}
+% \par
+% with |\maleline|, makes the line to the child an arrow (|\vector| of
+% the \texttt{picture} environment), and puts \meta{text} at its end in the
+% font of \meta{additional info}, to tell that the descendants continue in
+% another figure, e.g. |\continued{fig.~2}|.
+% The arrow points down in the vertical writing.
+% With |\haschild| instead of |\maleline|, the line to the children in
+% |\mrrgdef| becomes the arrow and \meta{text} follows it.
+% \meta{text} can be empty, |\continued{}|, to draw the arrow only.
+% When the \textsf{hyperref} package is loaded, \meta{text} becomes a
+% link to \meta{label}, which is given by |\label| to the figure that
+% continues, as |\hyperref|\oarg{label}\marg{text} does, e.g.
+% |\continued[fig2]{fig.~2}|.
+% Without \textsf{hyperref}, \meta{label} is ignored.
+% \meta{label} cannot contain a comma.
+% |\sblngdef| does not extend such a line to align the malelines, so the
+% line ends at \meta{text}.
+% The height and the depth of \meta{text} are counted in the layout, so
+% |\tatechuyoko| in \meta{text} widens the space between the siblings
+% instead of overlapping the neighbour.
 % \end{itemize}
 % \bigskip
 %
@@ -317,7 +340,13 @@
       \ft@dbgframe{\@w,\@h}%
       \ifcase#2% fttop
       \or% ftbiological
-        \put(0,\strip@pt\ft@indvdl@nameCY){\line(1,0){\@l}}%
+        \put(0,\strip@pt\ft@indvdl@nameCY){%
+          \ifft@arrow%
+            % (the arrowhead is a Latin glyph: not to be shifted from the
+            % line in the vertical writing)
+            \ifdefined\tbaselineshift\tbaselineshift\z@\fi%
+            \vector(1,0){\@l}%
+          \else\line(1,0){\@l}\fi}%
       \or% ftadopted
         \ft@y=\dimexpr\ft@indvdl@nameCY%
           + .5\ft@cmarkbox@adopted@sep\relax%
@@ -397,12 +426,30 @@
 \let\ftmatrilineal=\ftmaleline
 \newcommand{\fthaschild}{ft@attr1}
 \newcommand{\ftprivate}{ft@attr2}
+% the line to the child continues to another figure: [label]{text} at the
+% end of the line (\ft@optlist finds it, and it is never expanded)
+\newcommand{\ftcontinued}[2][]{}
+\newif\ifft@cont
+\newif\ifft@arrow% the maleline is an arrow
+\newsavebox{\ft@contbox}
+% typesets [label]{text} or text (the braces stripped by \ft@optkind)
+\def\ft@cont@put{\@ifnextchar[\ft@cont@link{}}
+\def\ft@cont@link[#1]#2{%
+  \ifdefined\hyperref\hyperref[#1]{#2}\else#2\fi%
+}
+% \ft@contbox <- the text of the continuation of the box (for \mrrgdef)
+\newcommand{\ft@cont@sbox}[1]{% box-name
+  \sbox{\ft@contbox}{\ft@optbox@font%
+    \expandafter\expandafter\expandafter\ft@cont@put%
+    \csname#1conttext\endcsname}%
+}
 \ft@alias{maleline}
 \ft@alias{femaleline}
 \ft@alias{patrilineal}
 \ft@alias{matrilineal}
 \ft@alias{haschild}
 \ft@alias{private}
+\ft@alias{continued}
 %    \end{macrocode}
 %
 % \DescribeMacro{\ft@optlist}
@@ -426,7 +473,10 @@
     \ifx\fthaschild#1\def\ft@opt@kind{h}\fi%
     \ifx\ftprivate#1\def\ft@opt@kind{p}\fi%
   \fi%
+  % \ftcontinued[label]{text} (the text may be empty)
+  \ifx\ftcontinued#1\def\ft@opt@kind{c}\fi%
 }
+\def\ft@opt@c{c}
 \def\ft@opt@m{m}
 \def\ft@opt@h{h}
 \def\ft@opt@p{p}
@@ -449,7 +499,16 @@
         \ifx\ft@opt@kind\ft@opt@p%
           \ft@namexdef{#2private}{\ftprivate}%
         \else%
-          \expandafter\ft@list@append\expandafter#1\expandafter{\ft@iter}%
+          \ifx\ft@opt@kind\ft@opt@c%
+            \global\ft@conttrue%
+            \global\let\ft@indvdl@cont\ft@opt@rest%
+            \ft@namexdef{#2continued}{}%
+            \global\expandafter\let\csname#2conttext\endcsname%
+              \ft@opt@rest%
+          \else%
+            \expandafter\ft@list@append\expandafter#1%
+              \expandafter{\ft@iter}%
+          \fi%
         \fi%
       \fi%
     \fi%
@@ -575,6 +634,7 @@
 \newlength{\ft@indvdl@nameT}
 \newlength{\ft@indvdl@lineE}
 \newcommand{\ft@name}[3]{% box-name individual-name maleline-xlength
+  \sbox{\ft@contbox}{}%
   \setbox\@tempboxa=\hbox{\ft@namebox@font#2}%
   \ft@len=\dimexpr\wd\@tempboxa + \ft@cmarkW%
     + \ft@namebox@maleline@sp\relax%
@@ -588,12 +648,30 @@
     % why are two 'relax'es necessary?
     \@tempskipb=\dimexpr\ft@namebox@maleline@length%
       - \ft@cmarkbox@length + #3\relax\relax%
-    \ifdim\@tempskipb>0pt%
+    % a continued line is drawn, even when no line would be
+    \ifft@cont%
+      \ifdim\@tempskipb>\z@\else%
+        \@tempskipb=\ft@namebox@maleline@length\relax%
+      \fi%
+    \fi%
+    % (\z@, not 0pt: scanning the unit would expand the next \ifft@cont)
+    \ifdim\@tempskipb>\z@%
+      % a continued line is an arrow, followed by the text
+      \ifft@cont\ft@arrowtrue\fi%
       \ft@cmarkdef{ft@malelinebox}{\ftbiological}{\@tempskipb}{0pt}%
+      \ft@arrowfalse%
+      \ifft@cont%
+        \sbox{\ft@contbox}{%
+          \ft@optbox@font\expandafter\ft@cont@put\ft@indvdl@cont}%
+      \fi%
       \def\@nm{%
         {\ft@namebox@font#2}%
         \hspace{\ft@namebox@maleline@sp}%
         \usebox{\ft@malelinebox}%
+        \ifdim\wd\ft@contbox>\z@%
+          \hspace{\ft@namebox@maleline@sp}%
+          \usebox{\ft@contbox}%
+        \fi%
       }%
     \fi%
   \fi%
@@ -613,7 +691,15 @@
     \usebox{\ft@cmarkbox}%
     \@nm%
   }%
-  \ft@boxsz{\ft@namebox}{\ht\@tempboxa}{\dp\@tempboxa}%
+  % the height and the depth of the name, or the text of the continuation
+  % if larger (e.g. \tatechuyoko in the vertical writing)
+  \@tempdima=\ht\@tempboxa%
+  \@tempdimb=\dp\@tempboxa%
+  \ifft@cont%
+    \ifdim\ht\ft@contbox>\@tempdima\@tempdima=\ht\ft@contbox\fi%
+    \ifdim\dp\ft@contbox>\@tempdimb\@tempdimb=\dp\ft@contbox\fi%
+  \fi%
+  \ft@boxsz{\ft@namebox}{\@tempdima}{\@tempdimb}%
   \ft@dbgbox{\ft@namebox}%
 }
 %    \end{macrocode}
@@ -868,6 +954,7 @@
   \global\ft@cmarkW=\wd\ft@cmarkbox%
   %
   \global\ft@malelinefalse%
+  \global\ft@contfalse%
   \xdef\ft@indvdl@opts{}%
   \IfValueT{#5}{%
     \ft@optlist{\ft@indvdl@opts}{#2}{#5}%

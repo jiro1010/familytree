@@ -118,6 +118,10 @@ To define an individual,
   + `\fthaschild`
   + `\ftprivate`
   + `\ftmaleline, \ftfemaleline, \ftpatrilineal, \ftmatrilineal`
+  + `\ftcontinued[label]{text}` (with `\ftmaleline`, or `\fthaschild` in
+    `\mrrgdef`: the line to the child becomes an arrow, with the text at
+    its end, which continues in another figure; a link to the label with
+    hyperref)
 
 ---
 

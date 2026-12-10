@@ -203,6 +203,16 @@
   % both ends, for the alignment in \gensdef
   \ft@namexdefstrip{#1eldestCY}{\ft@yy}%
   \ft@namexdefstrip{#1youngestCY}{\ft@y}%
+  % the top of the eldest and the bottom of the youngest, without their
+  % descendants, for the space between the cousins in \gensdef
+  \begingroup%
+    \ft@rowext{\ft@firstcmark}%
+    \@tempdima=\dimexpr\ft@yy + \@tempdima\relax%
+    \ft@namexdefstrip{#1sbT}{\@tempdima}%
+    \ft@rowext{\ft@lastcmark}%
+    \@tempdimb=\dimexpr\ft@y - \@tempdimb\relax%
+    \ft@namexdefstrip{#1sbB}{\@tempdimb}%
+  \endgroup%
   \ft@len=\dimexpr\ft@yy - \ft@y\relax%
   %
   \ft@c=\dimexpr\ft@len/2 + \ft@y\relax%

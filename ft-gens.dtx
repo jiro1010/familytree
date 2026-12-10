@@ -100,6 +100,17 @@
 % The added lengths are logged by |\PackageInfo|.
 % \smallskip
 %
+% When the parent box is not a marriage box (the parents are siblings,
+% for example), the parents do not move, and the child boxes of the
+% adjacent pairs (cousins) may come closer than the space between
+% siblings, especially when the youngest of the former or the eldest of
+% the latter has a note. Then |\gensdef| slides the child boxes apart
+% along the lines connecting the siblings: the line from the parent
+% meets the line of the siblings off its center, but stays straight,
+% within both ends. Only the rows of the children are compared (their
+% names and notes, without their descendants).
+% \smallskip
+%
 % List the \meta{connection-pair}s in the order of the spouses in the
 % marriage box (from the top, or from the right in Japanese vertical
 % mode). The lines between the pairs in reverse order are not lengthened.
@@ -358,6 +369,7 @@
   \global\let\ft@gens@prev=\relax%
   \@for\ft@iter:=#3\do{%
     \expandafter\ft@getpair\ft@iter\relax{#2}%
+    \@ifundefined{ft@gsl@#1@\ft@kids}{}{\xdef\ft@anchor{ft@gsl@#1@\ft@kids}}%
     \ft@dbgmsg{\ft@cpoint, \ft@kids and \ft@anchor}%
     % \relax twice: these are skips, and TeX looks for `plus' after
     % them, expanding (evaluating) the following \ifdim too early.
@@ -413,6 +425,97 @@
   \advance\ft@width \ft@x%
   \ft@dbgmsg{w \the\ft@width}%
   \ft@dbgmsg{H \strip@pt\ft@height, D \strip@pt\ft@depth}%
+}
+%    \end{macrocode}
+%
+% \parag{Slide the child boxes}
+%
+% \DescribeMacro{\ft@gens@slide}
+% When the parent box is not a marriage box, the parents are fixed, and
+% the child boxes of the adjacent pairs (cousins) may come closer than
+% the space between siblings, especially when the youngest of the former
+% or the eldest of the latter has a note.
+% A child box which has a line connecting the siblings
+% (|eldestCY|/|youngestCY|) can slide along it: the line from the
+% parent meets it anywhere between both ends, and stays straight.
+% For each adjacent pair (in the listed order, from the top), when the
+% space between the rows of the children (the youngest of the former and
+% the eldest of the latter, with their notes but without their
+% descendants: |sbT|, |sbB|, |rowH|, |rowD|) is less than
+% |\ft@sblng@vsp|, slides the
+% latter down, and then the former up, within the ends of their lines.
+% The new connection-point in the child box is
+% |ft@gsl@|\meta{box}|@|\meta{child box}, which |\ft@gens@size| and
+% |\ft@gens@layout| use as |\ft@anchor|. |\ftgensspreadfalse| stops it
+% too.
+%
+%    \begin{macrocode}
+\newcommand{\ft@gens@slide@lim}[2]{% child-box csname-suffix -> \@tempdimb
+  % the end of the line connecting the siblings, or the anchor itself
+  \@ifundefined{#1#2}{\@tempdimb=\@nameuse{\ft@anchor}pt\relax}{%
+    \@tempdimb=\@nameuse{#1#2}pt\relax}%
+}
+\newlength{\ft@gs@rowT}
+\newlength{\ft@gs@rowB}
+\newcommand{\ft@gens@slide@row}[1]{% child-box -> \ft@gs@rowT, \ft@gs@rowB
+  \@ifundefined{#1sbT}{%
+    \begingroup%
+      \ft@rowext{#1}%
+      \global\ft@gs@rowT=\dimexpr\@nameuse{#1nameCY}pt + \@tempdima\relax%
+      \global\ft@gs@rowB=\dimexpr\@nameuse{#1nameCY}pt - \@tempdimb\relax%
+    \endgroup%
+  }{%
+    \global\ft@gs@rowT=\@nameuse{#1sbT}pt\relax%
+    \global\ft@gs@rowB=\@nameuse{#1sbB}pt\relax%
+  }%
+}
+\newcommand{\ft@gens@slide}[3]{% box-name parent-box pair-list
+  \@ifundefined{#2mrrgargs}{\ifftgensspread%
+    \global\let\ft@gs@prev=\relax%
+    \@for\ft@iter:=#3\do{%
+      \expandafter\ft@getpair\ft@iter\relax{#2}%
+      % forget the sliding of the same names in another figure
+      \global\expandafter\let\csname ft@gsl@#1@\ft@kids\endcsname\relax%
+      \ft@x=\@nameuse{\ft@anchor}pt\relax\relax% a: the anchor
+      \ft@y=\dimexpr\@nameuse{\ft@cpoint}pt - \ft@x\relax\relax% baseline
+      % the top and the bottom of the row of the children (the eldest and
+      % the youngest, without their descendants), from the baseline
+      \ft@gens@slide@row{\ft@kids}%
+      \ifx\ft@gs@prev\relax\else%
+        % space = the bottom of the previous - the top of this
+        \ft@len=\dimexpr\ft@gs@prevbot - \ft@y - \ft@gs@rowT\relax\relax%
+        \ifdim\ft@len<\ft@sblng@vsp%
+          \ft@len=\dimexpr\ft@sblng@vsp - \ft@len\relax\relax% deficit
+          % slide this down, to its eldest end at most
+          \ft@gens@slide@lim{\ft@kids}{eldestCY}%
+          \@tempdima=\dimexpr\@tempdimb - \ft@x\relax\relax% room
+          \ifdim\@tempdima>\ft@len \@tempdima=\ft@len\fi%
+          \ifdim\@tempdima>0pt%
+            \advance\ft@x \@tempdima%
+            \advance\ft@y -\@tempdima%
+            \advance\ft@len -\@tempdima%
+          \fi%
+          % and the previous up, to its youngest end at most
+          \ifdim\ft@len>0pt%
+            \@tempdima=\dimexpr\ft@gs@preva%
+              - \ft@gs@prevmin\relax\relax% room
+            \ifdim\@tempdima>\ft@len \@tempdima=\ft@len\fi%
+            \ifdim\@tempdima>0pt%
+              \expandafter\xdef\csname ft@gsl@#1@\ft@gs@prev\endcsname{%
+                \strip@pt\dimexpr\ft@gs@preva - \@tempdima\relax}%
+            \fi%
+          \fi%
+          \expandafter\xdef\csname ft@gsl@#1@\ft@kids\endcsname{%
+            \strip@pt\ft@x}%
+        \fi%
+      \fi%
+      \global\let\ft@gs@prev=\ft@kids%
+      \xdef\ft@gs@prevbot{\the\dimexpr\ft@y + \ft@gs@rowB\relax}%
+      \xdef\ft@gs@preva{\the\ft@x}%
+      \ft@gens@slide@lim{\ft@kids}{youngestCY}%
+      \xdef\ft@gs@prevmin{\the\@tempdimb}%
+    }%
+  \fi}{}%
 }
 %    \end{macrocode}
 %
@@ -753,6 +856,8 @@
       %
       \@for\ft@iter:=#3\do{%%
         \expandafter\ft@getpair\ft@iter\relax{#2}%
+        \@ifundefined{ft@gsl@#1@\ft@kids}{}{%
+          \xdef\ft@anchor{ft@gsl@#1@\ft@kids}}%
         \ft@dbgmsg{\ft@cpoint, \ft@kids and \ft@anchor}%
         %
         \ft@y=\dimexpr\ft@xbottom + \@nameuse{\ft@cpoint}pt\relax%
@@ -804,6 +909,8 @@
   %
   % lengthen the double lines, if the parent is a marriage box
   \ft@gens@spread{#1}{#2}{#3}%
+  % or slide the child boxes, if not
+  \ft@gens@slide{#1}{#2}{#3}%
   %
   % calculate the size of the new box
   \ft@gens@size{#1}{#2}{#3}%
@@ -814,6 +921,28 @@
   \@ifundefined{#2hascmark}{}{%
     \ft@namexdef{#1hascmark}{\@nameuse{#2hascmark}}%
   }%
+  % the ends of the line connecting the siblings of the parent box, in
+  % the coordinates of the new box (for the alignment and the sliding)
+  \@ifundefined{#2eldestCY}{}{%
+    \ft@yy=\dimexpr\ft@xbottom + \@nameuse{#2eldestCY}pt\relax%
+    \ft@namexdefstrip{#1eldestCY}{\ft@yy}%
+  }%
+  \@ifundefined{#2youngestCY}{}{%
+    \ft@yy=\dimexpr\ft@xbottom + \@nameuse{#2youngestCY}pt\relax%
+    \ft@namexdefstrip{#1youngestCY}{\ft@yy}%
+  }%
+  \@ifundefined{#2sbT}{}{%
+    \ft@yy=\dimexpr\ft@xbottom + \@nameuse{#2sbT}pt\relax%
+    \ft@namexdefstrip{#1sbT}{\ft@yy}%
+    \ft@yy=\dimexpr\ft@xbottom + \@nameuse{#2sbB}pt\relax%
+    \ft@namexdefstrip{#1sbB}{\ft@yy}%
+  }%
+  % the row of the new box is the one of the parent
+  \begingroup%
+    \ft@rowext{#2}%
+    \ft@namexdefstrip{#1rowH}{\@tempdima}%
+    \ft@namexdefstrip{#1rowD}{\@tempdimb}%
+  \endgroup%
   \ft@nameboxsz{#1}{\ft@height}{\ft@depth}%
 }
 \ft@alias{gensdef}

@@ -125,6 +125,10 @@
     \global\expandafter\let\csname\ft@iter xline\endcsname=\relax%
     \global\expandafter\let\csname\ft@iter textX\endcsname=\relax%
     \global\expandafter\let\csname\ft@iter lineX\endcsname=\relax%
+    \global\expandafter\let\csname\ft@iter rowH\endcsname=\relax%
+    \global\expandafter\let\csname\ft@iter rowD\endcsname=\relax%
+    \global\expandafter\let\csname\ft@iter sbT\endcsname=\relax%
+    \global\expandafter\let\csname\ft@iter sbB\endcsname=\relax%
   }%
 }
 %    \end{macrocode}
@@ -177,6 +181,17 @@
 }
 \newcommand{\ft@namexdefstrip}[2]{% name length
   \ft@namexdef{#1}{\strip@pt#2}%
+}
+% the extent of the row of a box (the individual itself, without the
+% descendants) above and below its nameCY -> \@tempdima, \@tempdimb
+\newcommand{\ft@rowext}[1]{% box-name
+  \@ifundefined{#1rowH}{%
+    \@tempdima=\dimexpr\ht\csname#1\endcsname - \@nameuse{#1nameCY}pt\relax%
+    \@tempdimb=\dimexpr\dp\csname#1\endcsname + \@nameuse{#1nameCY}pt\relax%
+  }{%
+    \@tempdima=\@nameuse{#1rowH}pt\relax%
+    \@tempdimb=\@nameuse{#1rowD}pt\relax%
+  }%
 }
 %    \end{macrocode}
 %

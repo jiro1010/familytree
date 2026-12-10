@@ -14,7 +14,7 @@ install:
 	install -m 444 -pD ${Tgt} \
 		${InstallDir}/source/latex/${Name}/$(notdir ${Tgt})
 
-${Tgt}: ${Dir}/%.pdf: %.tex ${Dir}/familytree.sty
+${Tgt}: ${Dir}/%.pdf: %.tex ${Dir}/familytree.sty tg-*.tex
 	$(call Latex, $<)
 	$(call Latex, $<)
 	cd ${Dir}; ${DVIPDFMX} -o a.pdf $(basename $<).dvi
